@@ -86,7 +86,8 @@ describe("heritage guide API", () => {
     vi.stubEnv("OPENAI_API_KEY", "test-openai-key");
     vi.stubEnv("ELEVENLABS_API_KEY", "test-elevenlabs-key");
     vi.stubEnv("ELEVENLABS_AGENT_ID", "test-agent");
-    const answer = language === "ms" ? "Pantai dahulu terletak berhampiran kuil." : "The shore was near the temple.";
+    const answer = language === "ms" ? "Pantai dahulu terletak berhampiran kuil." : "The shore was near the temple. Look toward the steps.";
+    const taggedAnswer = language === "ms" ? `[warm] ${answer}` : "[happy] The shore was near the temple. [speaks softly] Look toward the steps.";
     const events = [];
     class AgentSocket extends EventTarget {
       static OPEN = 1;
@@ -102,7 +103,7 @@ describe("heritage guide API", () => {
         if (event.type === "user_message") {
           this.message({ type: "client_tool_call", client_tool_call: { tool_call_id: "1", tool_name: tool, parameters } });
           this.message({ type: "audio", audio_event: { audio_base_64: "AAAAAA==" } });
-          this.message({ type: "agent_response", agent_response_event: { agent_response: answer } });
+          this.message({ type: "agent_response", agent_response_event: { agent_response: taggedAnswer } });
           this.message({ type: "agent_response_complete" });
         }
       }

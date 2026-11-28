@@ -8,6 +8,7 @@ import { createMemoryRepo, MEMORY_STATUSES, openDatabase, seedSampleMemories } f
 import { createPostgresMemoryRepo } from "./db-postgres.mjs";
 import { ValidationError, validateSubmission, LIMITS, SITE_IDS } from "./validation.mjs";
 import { mountGuide } from "./guide.mjs";
+import { mountTimeCamera } from "./time-camera.mjs";
 
 function rateLimiter({ limit, windowMs }) {
   const hits = new Map();
@@ -101,6 +102,7 @@ export function createApp({
     res.status(201).json({ guestId, token: `${guestId}.${sign(guestId)}` });
   });
   mountGuide(app, verifyGuest, rateLimiter);
+  mountTimeCamera(app, verifyGuest, rateLimiter);
 
   app.post("/api/memories", async (req, res) => {
     const guestId = verifyGuest(req);

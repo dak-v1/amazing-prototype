@@ -1,4 +1,245 @@
 {
   "note": "Prepared narration files. Empty until scripts/generate-narration.mjs runs with ELEVENLABS_API_KEY set. Without entries, the app uses the device's own text-to-speech voice and labels it as such.",
-  "entries": []
+  "entries": [
+    {
+      "siteId": "thian-hock-keng",
+      "lang": "en",
+      "storyVersion": 1,
+      "kind": "story",
+      "url": "/audio/narration/thian-hock-keng.en.story.v1.ab878eedba.mp3",
+      "voice": "Monique",
+      "generator": "elevenlabs",
+      "model": "eleven_multilingual_v2"
+    },
+    {
+      "siteId": "thian-hock-keng",
+      "lang": "en",
+      "storyVersion": 1,
+      "kind": "summary",
+      "url": "/audio/narration/thian-hock-keng.en.summary.v1.3d40f0e190.mp3",
+      "voice": "Monique",
+      "generator": "elevenlabs",
+      "model": "eleven_multilingual_v2"
+    },
+    {
+      "siteId": "sri-mariamman-temple",
+      "lang": "en",
+      "storyVersion": 1,
+      "kind": "story",
+      "url": "/audio/narration/sri-mariamman-temple.en.story.v1.33522adfe3.mp3",
+      "voice": "Monique",
+      "generator": "elevenlabs",
+      "model": "eleven_multilingual_v2"
+    },
+    {
+      "siteId": "sri-mariamman-temple",
+      "lang": "en",
+      "storyVersion": 1,
+      "kind": "summary",
+      "url": "/audio/narration/sri-mariamman-temple.en.summary.v1.76d43bb86b.mp3",
+      "voice": "Monique",
+      "generator": "elevenlabs",
+      "model": "eleven_multilingual_v2"
+    },
+    {
+      "siteId": "sultan-mosque",
+      "lang": "en",
+      "storyVersion": 1,
+      "kind": "story",
+      "url": "/audio/narration/sultan-mosque.en.story.v1.c45f1fb3c0.mp3",
+      "voice": "Monique",
+      "generator": "elevenlabs",
+      "model": "eleven_multilingual_v2"
+    },
+    {
+      "siteId": "sultan-mosque",
+      "lang": "en",
+      "storyVersion": 1,
+      "kind": "summary",
+      "url": "/audio/narration/sultan-mosque.en.summary.v1.09d45600e4.mp3",
+      "voice": "Monique",
+      "generator": "elevenlabs",
+      "model": "eleven_multilingual_v2"
+    },
+    {
+      "siteId": "thian-hock-keng",
+      "lang": "zh",
+      "storyVersion": 1,
+      "kind": "story",
+      "url": "/audio/narration/thian-hock-keng.zh.story.v1.d69cd63edf.mp3",
+      "voice": "Monique",
+      "generator": "elevenlabs",
+      "model": "eleven_v4"
+    },
+    {
+      "siteId": "thian-hock-keng",
+      "lang": "zh",
+      "storyVersion": 1,
+      "kind": "summary",
+      "url": "/audio/narration/thian-hock-keng.zh.summary.v1.06578f500a.mp3",
+      "voice": "Monique",
+      "generator": "elevenlabs",
+      "model": "eleven_v4"
+    },
+    {
+      "siteId": "thian-hock-keng",
+      "lang": "ms",
+      "storyVersion": 1,
+      "kind": "story",
+      "url": "/audio/narration/thian-hock-keng.ms.story.v1.5baebe7af6.mp3",
+      "voice": "Monique",
+      "generator": "elevenlabs",
+      "model": "eleven_v4"
+    },
+    {
+      "siteId": "thian-hock-keng",
+      "lang": "ms",
+      "storyVersion": 1,
+      "kind": "summary",
+      "url": "/audio/narration/thian-hock-keng.ms.summary.v1.d098b1adaf.mp3",
+      "voice": "Monique",
+      "generator": "elevenlabs",
+      "model": "eleven_v4"
+    },
+    {
+      "siteId": "thian-hock-keng",
+      "lang": "ta",
+      "storyVersion": 1,
+      "kind": "story",
+      "url": "/audio/narration/thian-hock-keng.ta.story.v1.1bdf5ba462.mp3",
+      "voice": "Monique",
+      "generator": "elevenlabs",
+      "model": "eleven_v4"
+    },
+    {
+      "siteId": "thian-hock-keng",
+      "lang": "ta",
+      "storyVersion": 1,
+      "kind": "summary",
+      "url": "/audio/narration/thian-hock-keng.ta.summary.v1.48eb01c464.mp3",
+      "voice": "Monique",
+      "generator": "elevenlabs",
+      "model": "eleven_v4"
+    },
+    {
+      "siteId": "sri-mariamman-temple",
+      "lang": "zh",
+      "storyVersion": 1,
+      "kind": "story",
+      "url": "/audio/narration/sri-mariamman-temple.zh.story.v1.dc430b8c28.mp3",
+      "voice": "Monique",
+      "generator": "elevenlabs",
+      "model": "eleven_v4"
+    },
+    {
+      "siteId": "sri-mariamman-temple",
+      "lang": "zh",
+      "storyVersion": 1,
+      "kind": "summary",
+      "url": "/audio/narration/sri-mariamman-temple.zh.summary.v1.239e25739f.mp3",
+      "voice": "Monique",
+      "generator": "elevenlabs",
+      "model": "eleven_v4"
+    },
+    {
+      "siteId": "sri-mariamman-temple",
+      "lang": "ms",
+      "storyVersion": 1,
+      "kind": "story",
+      "url": "/audio/narration/sri-mariamman-temple.ms.story.v1.9a83ecdb43.mp3",
+      "voice": "Monique",
+      "generator": "elevenlabs",
+      "model": "eleven_v4"
+    },
+    {
+      "siteId": "sri-mariamman-temple",
+      "lang": "ms",
+      "storyVersion": 1,
+      "kind": "summary",
+      "url": "/audio/narration/sri-mariamman-temple.ms.summary.v1.88774d5ed6.mp3",
+      "voice": "Monique",
+      "generator": "elevenlabs",
+      "model": "eleven_v4"
+    },
+    {
+      "siteId": "sri-mariamman-temple",
+      "lang": "ta",
+      "storyVersion": 1,
+      "kind": "story",
+      "url": "/audio/narration/sri-mariamman-temple.ta.story.v1.dafd1915fd.mp3",
+      "voice": "Monique",
+      "generator": "elevenlabs",
+      "model": "eleven_v4"
+    },
+    {
+      "siteId": "sri-mariamman-temple",
+      "lang": "ta",
+      "storyVersion": 1,
+      "kind": "summary",
+      "url": "/audio/narration/sri-mariamman-temple.ta.summary.v1.fb59910f61.mp3",
+      "voice": "Monique",
+      "generator": "elevenlabs",
+      "model": "eleven_v4"
+    },
+    {
+      "siteId": "sultan-mosque",
+      "lang": "zh",
+      "storyVersion": 1,
+      "kind": "story",
+      "url": "/audio/narration/sultan-mosque.zh.story.v1.4eb2704337.mp3",
+      "voice": "Monique",
+      "generator": "elevenlabs",
+      "model": "eleven_v4"
+    },
+    {
+      "siteId": "sultan-mosque",
+      "lang": "zh",
+      "storyVersion": 1,
+      "kind": "summary",
+      "url": "/audio/narration/sultan-mosque.zh.summary.v1.c37fd7d514.mp3",
+      "voice": "Monique",
+      "generator": "elevenlabs",
+      "model": "eleven_v4"
+    },
+    {
+      "siteId": "sultan-mosque",
+      "lang": "ms",
+      "storyVersion": 1,
+      "kind": "story",
+      "url": "/audio/narration/sultan-mosque.ms.story.v1.3a5d7fe4c7.mp3",
+      "voice": "Monique",
+      "generator": "elevenlabs",
+      "model": "eleven_v4"
+    },
+    {
+      "siteId": "sultan-mosque",
+      "lang": "ms",
+      "storyVersion": 1,
+      "kind": "summary",
+      "url": "/audio/narration/sultan-mosque.ms.summary.v1.1390671b35.mp3",
+      "voice": "Monique",
+      "generator": "elevenlabs",
+      "model": "eleven_v4"
+    },
+    {
+      "siteId": "sultan-mosque",
+      "lang": "ta",
+      "storyVersion": 1,
+      "kind": "story",
+      "url": "/audio/narration/sultan-mosque.ta.story.v1.3c18543fa9.mp3",
+      "voice": "Monique",
+      "generator": "elevenlabs",
+      "model": "eleven_v4"
+    },
+    {
+      "siteId": "sultan-mosque",
+      "lang": "ta",
+      "storyVersion": 1,
+      "kind": "summary",
+      "url": "/audio/narration/sultan-mosque.ta.summary.v1.45a9bb59ea.mp3",
+      "voice": "Monique",
+      "generator": "elevenlabs",
+      "model": "eleven_v4"
+    }
+  ]
 }

@@ -176,10 +176,16 @@ async function askEleven(input, key, agentId, signal) {
           case "ping":
             send({ type: "pong", event_id: event.ping_event.event_id });
             break;
-          case "agent_response":
-            answer = trim(event.agent_response_event?.agent_response, 1300);
+          case "agent_response": {
+            const replyText = event.agent_response_event?.agent_response;
+            // ElevenLabs uses bracketed delivery cues in the audio but also includes them in the reply text.
+            const displayText = typeof replyText === "string" ? replyText
+              .replace(/\[\p{L}+(?:[ '\u2019-]\p{L}+)*\](?!\()/gu, "")
+              .replace(/[ \t]{2,}/g, " ") : "";
+            answer = trim(displayText, 1300);
             finishWhenReady();
             break;
+          }
           case "audio": {
             const chunk = event.audio_event?.audio_base_64;
             if (typeof chunk !== "string") break;
