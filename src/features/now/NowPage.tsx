@@ -442,7 +442,7 @@ export function NowPage() {
 
       {step === "explore" && <Immersive label={`${site.name} historical 3D reconstruction`} onClose={backToEra}>
         <main className={`now-explore now-explore--${site.accent}`}>
-          <HeritageScene site={site} hotspots={config.hotspots} activeId={activeHotspotId} onHotspot={setActiveHotspotId} hint="Drag to rotate 360° · pinch or use + / − to zoom · tap a marker for its story" />
+          <HeritageScene site={site} config={config} activeId={activeHotspotId} onHotspot={setActiveHotspotId} hint="Drag to rotate 360° · pinch or use + / − to zoom · tap a marker for its story" />
           <div className="now-explore__shade" aria-hidden="true" />
           <header className="now-explore__top">
             <IconButton label="Back to era selection" variant="dark" onClick={backToEra}><ArrowLeft size={20} /></IconButton>

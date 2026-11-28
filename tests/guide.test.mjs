@@ -1,0 +1,118 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { createApp } from "../server/app.mjs";
+
+const networkFetch = globalThis.fetch;
+const question = {
+  siteId: "thian-hock-keng",
+  context: "The original Telok Ayer shoreline ran past the temple.",
+  question: "Where was the sea?",
+  hotspots: ["shore"],
+};
+
+describe("heritage guide API", () => {
+  let server;
+  let base;
+  let token;
+  const post = (path, body, authenticated = true) => networkFetch(base + "/api/guide/" + path, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...(authenticated && { "x-heirloom-guest": token }) },
+    body: JSON.stringify(body),
+  });
+
+  beforeEach(async () => {
+    vi.stubEnv("OPENAI_API_KEY", "");
+    vi.stubEnv("ELEVENLABS_API_KEY", "");
+    vi.stubEnv("ELEVENLABS_AGENT_ID", "");
+    server = createApp({ seedSamples: false }).app.listen(0, "127.0.0.1");
+    await new Promise((resolve, reject) => { server.once("listening", resolve); server.once("error", reject); });
+    base = "http://127.0.0.1:" + server.address().port;
+    ({ token } = await networkFetch(base + "/api/guest", { method: "POST" }).then((response) => response.json()));
+  });
+
+  afterEach(async () => {
+    vi.unstubAllEnvs();
+    vi.unstubAllGlobals();
+    await new Promise((resolve) => server.close(resolve));
+  });
+
+  it("requires guest authentication before accessing paid endpoints", async () => {
+    for (const route of ["ask", "listen", "scribe"]) {
+      expect((await post(route, question, false)).status).toBe(401);
+    }
+  });
+
+  it("reports whether providers are available without exposing credentials", async () => {
+    const status = () => networkFetch(base + "/api/guide/status").then((response) => response.json());
+    expect(await status()).toEqual({ provider: null, openAiFallback: false });
+    expect((await post("ask", question)).status).toBe(503);
+    vi.stubEnv("OPENAI_API_KEY", "test-openai-key");
+    vi.stubEnv("ELEVENLABS_API_KEY", "test-elevenlabs-key");
+    expect(await status()).toEqual({ provider: "openai", openAiFallback: true });
+    vi.stubEnv("ELEVENLABS_AGENT_ID", "test-agent");
+    expect(await status()).toEqual({ provider: "elevenlabs", openAiFallback: true });
+  });
+
+  it("uses OpenAI to speak the confirmed question's answer after an ElevenLabs failure", async () => {
+    vi.stubEnv("OPENAI_API_KEY", "test-openai-key");
+    vi.stubEnv("ELEVENLABS_API_KEY", "test-elevenlabs-key");
+    vi.stubEnv("ELEVENLABS_AGENT_ID", "test-agent");
+    const calls = [];
+    vi.stubGlobal("fetch", vi.fn(async (url, options) => {
+      const path = new URL(url).pathname;
+      const body = options.body && JSON.parse(options.body);
+      calls.push({ path, body });
+      if (path.endsWith("/get-signed-url")) return new Response(null, { status: 503 });
+      if (path.endsWith("/responses")) return Response.json({ output: [{ content: [{ type: "output_text",
+        text: JSON.stringify({ answer: "The shore was near the temple.", hotspot: "shore" }),
+      }] }] });
+      return new Response("sample audio");
+    }));
+    const edited = "Where did the shoreline run before reclamation?";
+    const response = await post("ask", { ...question, question: edited, provider: "elevenlabs" });
+    expect(response.status).toBe(200);
+    expect(await response.json()).toEqual({
+      provider: "openai", answer: "The shore was near the temple.", hotspot: "shore", mime: "audio/mpeg",
+      audio: Buffer.from("sample audio").toString("base64"),
+    });
+    expect(calls.map(({ path }) => path)).toEqual(["/v1/convai/conversation/get-signed-url", "/v1/responses", "/v1/audio/speech"]);
+    expect(JSON.parse(calls[1].body.input).question).toBe(edited);
+    expect(calls[2].body.input).toBe("The shore was near the temple.");
+  });
+
+  it("prefers the ElevenLabs Agent and packages its spoken reply for playback", async () => {
+    vi.stubEnv("OPENAI_API_KEY", "test-openai-key");
+    vi.stubEnv("ELEVENLABS_API_KEY", "test-elevenlabs-key");
+    vi.stubEnv("ELEVENLABS_AGENT_ID", "test-agent");
+    const events = [];
+    class AgentSocket extends EventTarget {
+      static OPEN = 1;
+      readyState = 1;
+      constructor() { super(); queueMicrotask(() => this.dispatchEvent(new Event("open"))); }
+      message(event) { this.dispatchEvent(new MessageEvent("message", { data: JSON.stringify(event) })); }
+      send(payload) {
+        const event = JSON.parse(payload);
+        events.push(event);
+        if (event.type === "conversation_initiation_client_data") {
+          this.message({ type: "conversation_initiation_metadata", conversation_initiation_metadata_event: { agent_output_audio_format: "pcm_16000" } });
+        }
+        if (event.type === "user_message") {
+          this.message({ type: "client_tool_call", client_tool_call: { tool_call_id: "1", tool_name: "focus_hotspot", parameters: { hotspot_id: "shore" } } });
+          this.message({ type: "audio", audio_event: { audio_base_64: "AAAAAA==" } });
+          this.message({ type: "agent_response", agent_response_event: { agent_response: "The shore was near the temple." } });
+          this.message({ type: "agent_response_complete" });
+        }
+      }
+      close() { this.readyState = 3; }
+    }
+    vi.stubGlobal("WebSocket", AgentSocket);
+    const vendorFetch = vi.fn(async () => Response.json({ signed_url: "wss://example.test" }));
+    vi.stubGlobal("fetch", vendorFetch);
+    const response = await post("ask", question);
+    expect(response.status).toBe(200);
+    const reply = await response.json();
+    expect(reply).toMatchObject({ provider: "elevenlabs", answer: "The shore was near the temple.", hotspot: "shore", mime: "audio/wav" });
+    expect(Buffer.from(reply.audio, "base64").toString("ascii", 0, 4)).toBe("RIFF");
+    expect(vendorFetch).toHaveBeenCalledTimes(1);
+    expect(events.find(({ type }) => type === "user_message").text).toBe(question.question);
+  });
+});

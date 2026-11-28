@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type TouchEvent as ReactTouchEvent } from "react";
 import { useNavigate, useParams, useSearchParams } from "react-router";
-import { ArrowLeft, BookOpen, ChevronDown, ChevronLeft, ChevronRight, FileText, Globe2, Image as ImageIcon, Info, MessageSquareHeart, Pause, Play, RotateCcw, SkipBack, SkipForward, Stamp, Volume2 } from "lucide-react";
+import { ArrowLeft, BookOpen, ChevronDown, ChevronLeft, ChevronRight, FileText, Globe2, Image as ImageIcon, Info, MessageSquareHeart, Mic, Pause, Play, RotateCcw, SkipBack, SkipForward, Stamp, Volume2 } from "lucide-react";
 import { findSite, SITES } from "../../content/sites";
 import { LANGUAGE_BY_CODE } from "../../content/languages";
 import type { NarrationTrack } from "../../services/audio/narration";
@@ -16,6 +16,7 @@ import { Immersive } from "../site/PastView";
 import { useSiteStory } from "../audio/useSiteStory";
 import { HeritageScene } from "./HeritageScene";
 import { tourConfig } from "./config";
+import { GuideSheet } from "./GuideSheet";
 import type { EarnResult } from "../../services/progress";
 import { progress } from "../../state/progress";
 import { StampReward } from "../completion/Completion";
@@ -43,6 +44,7 @@ function TourExperience({ site, demo }: { site: (typeof SITES)[number]; demo: bo
   const [archivePlaying, setArchivePlaying] = useState(true);
   const [storyMode, setStoryMode] = useState<"summary" | "full">("full");
   const [transcript, setTranscript] = useState(false);
+  const [guideOpen, setGuideOpen] = useState(false);
   const [aboutOpen, setAboutOpen] = useState(false);
   const [memoryOpen, setMemoryOpen] = useState(false);
   const [memoryBusy, setMemoryBusy] = useState(false);
@@ -95,6 +97,13 @@ function TourExperience({ site, demo }: { site: (typeof SITES)[number]; demo: bo
   };
   const playing = narration.status === "playing";
   const sentence = narration.currentSentence || selectedTrack.paragraphs[0] || story.version.title;
+  const guideContext = [
+    `Landmark: ${site.name}. Reconstruction: ${config.year}. ${config.description}`,
+    `View: ${archiveView ? `Archive, ${archiveEra?.image.dateLabel}: ${archiveEra?.caption}` : "3D historical reconstruction"}`,
+    `Narration language: ${bcp47}. Current story passage: ${sentence}`,
+    `Selected point: ${active?.label ?? "None"}. Scene points: ${config.hotspots.map(({ id, label, body }) => `${id} (${label}): ${body}`).join(" ")}`,
+    `Curated story: ${(site.story.versions.en ?? story.version).paragraphs.join(" ")}`,
+  ].join("\n");
   const position = narration.segmentCount ? Math.min(100, ((narration.segment + 1) / narration.segmentCount) * 100) : 0;
   const voiceSource = narration.mode === "file"
     ? narration.voiceLabel?.toLowerCase().includes("elevenlabs") ? "ElevenLabs narration" : "Prepared narration"
@@ -136,7 +145,7 @@ function TourExperience({ site, demo }: { site: (typeof SITES)[number]; demo: bo
     <>
       <Immersive label={`${site.name} immersive 3D tour`} onClose={() => navigate("/map")}>
         <main className={`heritage-tour heritage-tour--${site.accent}`} onTouchStartCapture={startTourSwipe} onTouchEndCapture={endTourSwipe}>
-          <HeritageScene site={site} hotspots={config.hotspots} activeId={activeId} onHotspot={setActiveId} hidden={archiveView} />
+          <HeritageScene site={site} config={config} activeId={activeId} onHotspot={setActiveId} hidden={archiveView} />
           <div className="heritage-tour__shade" aria-hidden="true" />
           {archiveView && archiveEra && <ArchiveImageView
             key={archiveEra.id}
@@ -212,6 +221,11 @@ function TourExperience({ site, demo }: { site: (typeof SITES)[number]; demo: bo
                 </label>
                 <div className="heritage-tour__dock-actions">
                   <Button variant="secondary" size="sm" icon={<FileText size={16} />} onClick={() => setTranscript(true)}>Transcript</Button>
+                  <Button className="heritage-tour__guide" variant="secondary" size="sm" icon={<Mic size={16} />} onClick={() => {
+                    player.pause();
+                    if (archiveView) setArchivePlaying(false);
+                    setGuideOpen(true);
+                  }}>Ask the guide</Button>
                   <button type="button" className="heritage-tour__memory-toggle" onClick={() => { setMemoryWallOpen(false); setMemoryOpen(true); }}>
                     <MessageSquareHeart size={15} /> Leave a memory
                   </button>
@@ -245,6 +259,9 @@ function TourExperience({ site, demo }: { site: (typeof SITES)[number]; demo: bo
         </main>
       </Immersive>
       <TranscriptSheet open={transcript} onClose={() => setTranscript(false)} site={site} story={story} />
+      {guideOpen && <GuideSheet siteId={site.id} title={`${site.name} · ${config.year}`} accent={site.accent}
+        context={guideContext} hotspots={config.hotspots} onClose={() => setGuideOpen(false)}
+        onHotspot={(id) => { setArchiveView(false); setActiveId(id); }} />}
       <Sheet
         open={memoryOpen}
         onClose={() => { if (!memoryBusy) { setMemoryOpen(false); setMemoryWallOpen(false); } }}

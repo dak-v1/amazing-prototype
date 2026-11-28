@@ -88,7 +88,8 @@
 .heritage-scene__fallback img { width: min(100%, 800px); max-height: 80%; object-fit: contain; }
 .heritage-scene__fallback p { position: absolute; bottom: 4px; padding: 5px 10px; border-radius: 12px; color: #28241d; background: #fff9; font-size: .8rem; }
 
-.heritage-tour__story { position: absolute; z-index: 4; right: 0; bottom: 0; left: 0; display: grid; justify-items: center; padding: 0 clamp(14px, 3vw, 38px) max(0px, env(safe-area-inset-bottom)); }
+.heritage-tour__story { position: absolute; z-index: 4; right: 0; bottom: 0; left: 0; display: grid; justify-items: center; padding: 0 clamp(14px, 3vw, 38px) max(0px, env(safe-area-inset-bottom)); pointer-events: none; }
+.heritage-tour__caption, .heritage-tour__dock { pointer-events: auto; }
 .heritage-tour__caption { position: relative; display: grid; justify-items: center; max-width: min(100%, 760px); padding: 5px 14px 10px; border: 0; border-radius: 0; background: transparent; text-align: center; text-shadow: 0 2px 8px #000e, 0 0 22px #0008; animation: caption-arrive .3s ease both; }
 @keyframes caption-arrive { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
 .heritage-tour__caption-kicker { color: #f0d393; font-size: .56rem; letter-spacing: .14em; text-transform: uppercase; }
@@ -146,9 +147,9 @@
   .heritage-scene__marker { grid-template-columns: 27px auto; gap: 5px; min-height: 34px; padding-right: 8px; }
   .heritage-scene__marker span { width: 26px; height: 26px; }
   .heritage-scene__marker b { font-size: .64rem; }
-  .heritage-scene__zoom { top: 42%; right: 10px; }
+  .heritage-scene__zoom { top: 27%; right: 10px; }
   .heritage-scene__zoom button { width: 35px; height: 35px; }
-  .heritage-scene__hint { right: 10px; bottom: 40%; max-width: 170px; font-size: .59rem; }
+  .heritage-scene__hint { right: 10px; bottom: 32%; max-width: 170px; font-size: .59rem; }
   .heritage-tour__archive-image { padding-bottom: calc(285px + env(safe-area-inset-bottom)); }
   .heritage-tour__archive-caption { top: calc(137px + env(safe-area-inset-top)); max-width: min(310px, 74vw); }
   .heritage-tour__archive-caption p { font-size: .92rem; }

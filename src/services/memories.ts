@@ -47,7 +47,7 @@ export class MemoryApiError extends Error {
 
 const TOKEN_KEY = "heirloom:guest-token:v1";
 
-async function guestToken(forceNew = false): Promise<string> {
+export async function guestToken(forceNew = false): Promise<string> {
   if (!forceNew) {
     try {
       const saved = localStorage.getItem(TOKEN_KEY);
