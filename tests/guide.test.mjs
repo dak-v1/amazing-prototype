@@ -71,7 +71,7 @@ describe("heritage guide API", () => {
     const response = await post("ask", { ...question, question: edited, provider: "elevenlabs" });
     expect(response.status).toBe(200);
     expect(await response.json()).toEqual({
-      provider: "openai", answer: "The shore was near the temple.", hotspot: "shore", archive: null, mime: "audio/mpeg",
+      provider: "openai", answer: "The shore was near the temple.", language: "en", hotspot: "shore", archive: null, mime: "audio/mpeg",
       audio: Buffer.from("sample audio").toString("base64"),
     });
     expect(calls.map(({ path }) => path)).toEqual(["/v1/convai/conversation/get-signed-url", "/v1/responses", "/v1/audio/speech"]);
@@ -80,12 +80,13 @@ describe("heritage guide API", () => {
   });
 
   it.each([
-    ["focus_hotspot", { hotspot_id: "shore" }, "shore", null],
-    ["show_archive", { archive_id: "c1890" }, null, "c1890"],
-  ])("handles the ElevenLabs %s tool and packages the spoken reply", async (tool, parameters, hotspot, archive) => {
+    ["focus_hotspot", { hotspot_id: "shore" }, "shore", null, undefined, "en"],
+    ["show_archive", { archive_id: "c1890" }, null, "c1890", "msa", "ms"],
+  ])("handles the ElevenLabs %s tool and packages the spoken reply", async (tool, parameters, hotspot, archive, detectedLanguage, language) => {
     vi.stubEnv("OPENAI_API_KEY", "test-openai-key");
     vi.stubEnv("ELEVENLABS_API_KEY", "test-elevenlabs-key");
     vi.stubEnv("ELEVENLABS_AGENT_ID", "test-agent");
+    const answer = language === "ms" ? "Pantai dahulu terletak berhampiran kuil." : "The shore was near the temple.";
     const events = [];
     class AgentSocket extends EventTarget {
       static OPEN = 1;
@@ -101,7 +102,7 @@ describe("heritage guide API", () => {
         if (event.type === "user_message") {
           this.message({ type: "client_tool_call", client_tool_call: { tool_call_id: "1", tool_name: tool, parameters } });
           this.message({ type: "audio", audio_event: { audio_base_64: "AAAAAA==" } });
-          this.message({ type: "agent_response", agent_response_event: { agent_response: "The shore was near the temple." } });
+          this.message({ type: "agent_response", agent_response_event: { agent_response: answer } });
           this.message({ type: "agent_response_complete" });
         }
       }
@@ -110,13 +111,14 @@ describe("heritage guide API", () => {
     vi.stubGlobal("WebSocket", AgentSocket);
     const vendorFetch = vi.fn(async () => Response.json({ signed_url: "wss://example.test" }));
     vi.stubGlobal("fetch", vendorFetch);
-    const response = await post("ask", { ...question, archives: [{ id: "c1890", date: "c. 1890", caption: "The temple's street frontage." }], defaultArchive: "c1890" });
+    const response = await post("ask", { ...question, detectedLanguage, archives: [{ id: "c1890", date: "c. 1890", caption: "The temple's street frontage." }], defaultArchive: "c1890" });
     expect(response.status).toBe(200);
     const reply = await response.json();
-    expect(reply).toMatchObject({ provider: "elevenlabs", answer: "The shore was near the temple.", hotspot, archive, mime: "audio/wav" });
+    expect(reply).toMatchObject({ provider: "elevenlabs", answer, language, hotspot, archive, mime: "audio/wav" });
     expect(Buffer.from(reply.audio, "base64").toString("ascii", 0, 4)).toBe("RIFF");
     expect(vendorFetch).toHaveBeenCalledTimes(1);
     expect(events.find(({ type }) => type === "user_message").text).toBe(question.question);
+    expect(events[0].conversation_config_override).toEqual(detectedLanguage ? { agent: { language } } : undefined);
   });
 
   it("uses the archive selected by OpenAI in preference to a hotspot", async () => {
@@ -139,5 +141,29 @@ describe("heritage guide API", () => {
       provider: "openai", hotspot: null, archive: "c1910",
       answer: "This archive photograph is dated around 1910. Here is the photograph of the temple.",
     });
+  });
+
+  it("keeps the archive introduction and speech generation in the reply language", async () => {
+    vi.stubEnv("OPENAI_API_KEY", "test-openai-key");
+    const vendor = vi.fn(async (url, options) => {
+      const body = JSON.parse(options.body);
+      if (url.endsWith("/responses")) {
+        expect(body.text.format.schema.properties.language.enum).toEqual(["en", "zh", "ms", "ta"]);
+        return Response.json({ output: [{ content: [{ type: "output_text", text: JSON.stringify({
+          answer: "这张照片展示了庙宇的屋顶。", language: "zh", hotspot: null, archive: "c1890",
+        }) }] }] });
+      }
+      expect(body.input).toBe("这张档案照片拍摄于约1890年。 这张照片展示了庙宇的屋顶。");
+      expect(body.instructions).toContain("Mandarin Chinese");
+      return new Response("sample audio");
+    });
+    vi.stubGlobal("fetch", vendor);
+    const response = await post("ask", {
+      ...question, question: "我可以看看以前的照片吗？",
+      archives: [{ id: "c1890", date: "c. 1890" }], defaultArchive: "c1890",
+    });
+    expect(response.status).toBe(200);
+    expect(await response.json()).toMatchObject({ provider: "openai", language: "zh", archive: "c1890" });
+    expect(vendor).toHaveBeenCalledTimes(2);
   });
 });

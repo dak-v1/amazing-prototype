@@ -112,9 +112,12 @@ Open a 3D tour and select **Ask the guide**. Tap to speak, then review the live 
 
 Ask “Show me what it looked like back then” to open that tour's dated archive photograph while the guide speaks.
 
+The guide matches spoken English, Mandarin, Malay or Tamil. Keep the guide's language setting on **Auto** or choose a language to help recognition, especially for short questions or noisy rooms. The guide works independently of the story language.
+
 - With `OPENAI_API_KEY`, OpenAI handles the complete voice flow.
 - For ElevenLabs, create a voice-enabled Agent with an empty first message and PCM audio output. Enable the `audio`, `agent_response`, and `agent_response_complete` client events. Put its ID in `ELEVENLABS_AGENT_ID` and supply an `ELEVENLABS_API_KEY` with access to the Agent and Scribe. For visual actions, enable `client_tool_call` and add two client tools: `focus_hotspot` with a string `hotspot_id` to focus the 3D camera, and `show_archive` with a string `archive_id` to reveal a dated photograph. Heirloom passes the valid IDs to the Agent.
 - When both providers are available, the guide prefers ElevenLabs and can use OpenAI if the ElevenLabs connection or reply fails.
+- For multilingual ElevenLabs replies, keep English as the Agent's default and add Chinese, Malay and Tamil under **Additional Languages**. Enable the **Language** override in the Agent's **Security** settings and add the **Language detection** system tool for short questions where transcription has no language result.
 
 ## Project layout
 

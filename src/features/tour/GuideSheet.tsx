@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState, type CSSProperties, type RefObject } from "react";
-import { AudioLines, Compass, Image, MapPin, Mic, Send, Square, Volume2 } from "lucide-react";
+import { AudioLines, Compass, Globe2, Image, MapPin, Mic, Send, Square, Volume2 } from "lucide-react";
 import { Button } from "../../components/Button";
 import { Sheet } from "../../components/Sheet";
+import { LANGUAGE_BY_CODE, STORY_LANGUAGES } from "../../content/languages";
+import type { LangCode } from "../../content/types";
 import type { TourHotspot } from "./config";
 import { askGuide, guideStatus, listenForQuestion, replyAudioUrl, type GuideArchive, type GuideProvider, type GuideTurn } from "./guide-voice";
 import "./guide.css";
@@ -65,7 +67,9 @@ export function GuideSheet({ siteId, title, context, hotspots, archives, default
   const [lastArchive, setLastArchive] = useState<GuideArchive>();
   const [provider, setProvider] = useState<GuideProvider>();
   const [error, setError] = useState("");
+  const [replyLanguage, setReplyLanguage] = useState<LangCode | "auto">("auto");
   const draftRef = useRef("");
+  const detectedLanguage = useRef<string | undefined>(undefined);
   const audioContext = useRef<AudioContext | null>(null);
   const analyser = useRef<AnalyserNode | null>(null);
   const replyAnalyser = useRef<AnalyserNode | null>(null);
@@ -115,6 +119,7 @@ export function GuideSheet({ siteId, title, context, hotspots, archives, default
     activeRequest.current = controller;
     const { signal } = controller;
     updateDraft("");
+    detectedLanguage.current = undefined;
     setError("");
     setPhase("connecting");
     let stream: MediaStream | undefined;
@@ -152,7 +157,8 @@ export function GuideSheet({ siteId, title, context, hotspots, archives, default
         } else setPhase("review");
       }
       let captureProvider: GuideProvider | undefined;
-      const capture = await listenForQuestion(mic, audio, status, signal, (text, final) => {
+      const capture = await listenForQuestion(mic, audio, status, replyLanguage === "auto" ? undefined : replyLanguage, signal, (text, final, language) => {
+        if (typeof language === "string") detectedLanguage.current = language;
         if (typeof text === "string" && text.trim()) updateDraft(text);
         if (final) review();
       }, (message) => {
@@ -202,10 +208,15 @@ export function GuideSheet({ siteId, title, context, hotspots, archives, default
     setError("");
     try {
       await prepareAudio();
-      const reply = await askGuide({ siteId, context, question, history, provider, archives, defaultArchive, hotspots: hotspots.map(({ id }) => id) }, controller.signal);
+      const reply = await askGuide({
+        siteId, context, question, history, provider, archives, defaultArchive,
+        replyLanguage: replyLanguage === "auto" ? undefined : replyLanguage,
+        detectedLanguage: detectedLanguage.current,
+        hotspots: hotspots.map(({ id }) => id),
+      }, controller.signal);
       controller.signal.throwIfAborted();
       setProvider(reply.provider);
-      setHistory((turns) => [...turns.slice(-2), { question, answer: reply.answer }]);
+      setHistory((turns) => [...turns.slice(-2), { question, answer: reply.answer, language: reply.language }]);
       const point = hotspots.find(({ id }) => id === reply.hotspot);
       const photo = archives.find(({ id }) => id === reply.archive);
       setLastArchive(photo);
@@ -227,6 +238,7 @@ export function GuideSheet({ siteId, title, context, hotspots, archives, default
   }
 
   const latest = history.at(-1);
+  const answerLanguage = latest ? LANGUAGE_BY_CODE.get(latest.language) : undefined;
   const listening = phase === "listening";
   const speaking = phase === "speaking";
   const status = {
@@ -236,7 +248,18 @@ export function GuideSheet({ siteId, title, context, hotspots, archives, default
   }[phase];
   return <Sheet open onClose={onClose} title="Ask the guide" closeLabel="Close voice guide" className={archiveOpen ? "tour-guide tour-guide--archive" : "tour-guide"}>
     <div className={`guide-body guide-body--${accent}`}>
-      <div className="guide-context"><Compass size={15} /> <span>{title}</span></div>
+      <div className="guide-meta">
+        <div className="guide-context"><Compass size={15} /> <span>{title}</span></div>
+        <label className="guide-language" title="Auto matches the language of your question">
+          <Globe2 size={15} aria-hidden="true" />
+          <span className="visually-hidden">Guide language</span>
+          <select value={replyLanguage} disabled={!(phase === "idle" || phase === "review" || phase === "answered")}
+            onChange={(event) => setReplyLanguage(event.target.value as LangCode | "auto")}>
+            <option value="auto">Auto</option>
+            {STORY_LANGUAGES.map(({ code, label, bcp47 }) => <option key={code} value={code} lang={bcp47}>{label}</option>)}
+          </select>
+        </label>
+      </div>
       <div className={`guide-voice guide-voice--${phase}`}>
         <Waveform analyser={analyser} active={listening || speaking} />
         <div className="guide-status" role="status"><span />{status}</div>
@@ -248,11 +271,11 @@ export function GuideSheet({ siteId, title, context, hotspots, archives, default
       </div>}
       {(phase === "review" || phase === "thinking") && <label className="guide-review">
         <span>Your question</span>
-        <textarea value={draft} onChange={(event) => updateDraft(event.target.value)} maxLength={500} rows={2} readOnly={phase !== "review"} />
+        <textarea value={draft} onChange={(event) => { detectedLanguage.current = undefined; updateDraft(event.target.value); }} maxLength={500} rows={2} readOnly={phase !== "review"} />
       </label>}
       {latest && (speaking || phase === "answered") && <article className="guide-reply">
         <p className="guide-question">{latest.question}</p>
-        <p>{latest.answer}</p>
+        <p lang={answerLanguage?.bcp47}>{latest.answer}</p>
         {lastHotspot && <button type="button" className="guide-place" onClick={() => { onHotspot(lastHotspot.id); onClose(); }}>
           <MapPin size={15} /> Show {lastHotspot.label}
         </button>}
@@ -273,7 +296,10 @@ export function GuideSheet({ siteId, title, context, hotspots, archives, default
         {speaking && <Button variant="secondary" icon={<Square size={15} />} onClick={() => { playback.current?.pause(); setPhase("answered"); }}>Stop reply</Button>}
         {phase === "answered" && audioUrl.current && <Button variant="secondary" icon={<Volume2 size={17} />} onClick={() => void playAnswer().catch(() => setError("The reply audio could not play."))}>Play reply</Button>}
       </div>
-      {provider && <p className="guide-provider"><AudioLines size={14} /> {provider === "elevenlabs" ? "ElevenLabs" : "OpenAI"} voice guide</p>}
+      {provider && <p className="guide-provider">
+        <AudioLines size={14} /> {provider === "elevenlabs" ? "ElevenLabs" : "OpenAI"} voice guide
+        {answerLanguage && (speaking || phase === "answered") && <span lang={answerLanguage.bcp47}>· {answerLanguage.label}</span>}
+      </p>}
     </div>
   </Sheet>;
 }
