@@ -83,6 +83,7 @@
 .heritage-scene__zoom { position: absolute; top: 47%; right: 18px; display: grid; overflow: hidden; border: 1px solid rgb(255 255 255 / .52); border-radius: 12px; box-shadow: 0 4px 14px #1e1c1840; }
 .heritage-scene__zoom button { width: 40px; height: 39px; border: 0; color: #fff8e9; background: #24251fe8; font: 500 1.45rem/1 var(--font-display); cursor: pointer; }
 .heritage-scene__zoom button + button { border-top: 1px solid #ffffff30; }
+.heritage-scene__zoom button svg { display: block; margin: auto; }
 .heritage-scene__hint { position: absolute; right: 18px; bottom: 34%; margin: 0; padding: 5px 9px; border-radius: 12px; color: #fff8ea; background: #25251fb8; font-size: .67rem; pointer-events: none; }
 .heritage-scene__fallback { position: absolute; inset: 0; display: grid; place-items: center; padding: 20px; background: #e9dec6; text-align: center; }
 .heritage-scene__fallback img { width: min(100%, 800px); max-height: 80%; object-fit: contain; }

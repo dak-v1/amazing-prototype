@@ -39,6 +39,7 @@ function TourExperience({ site, demo }: { site: (typeof SITES)[number]; demo: bo
   const { player, manifest } = useAudio();
   const narration = useNarration();
   const [activeId, setActiveId] = useState<string | null>(null);
+  const [guideFocus, setGuideFocus] = useState<{ id: string } | null>(null);
   const [archiveView, setArchiveView] = useState(false);
   const [archiveIndex, setArchiveIndex] = useState(0);
   const [archivePlaying, setArchivePlaying] = useState(true);
@@ -145,7 +146,8 @@ function TourExperience({ site, demo }: { site: (typeof SITES)[number]; demo: bo
     <>
       <Immersive label={`${site.name} immersive 3D tour`} onClose={() => navigate("/map")}>
         <main className={`heritage-tour heritage-tour--${site.accent}`} onTouchStartCapture={startTourSwipe} onTouchEndCapture={endTourSwipe}>
-          <HeritageScene site={site} config={config} activeId={activeId} onHotspot={setActiveId} hidden={archiveView} />
+          <HeritageScene site={site} config={config} activeId={activeId} onHotspot={setActiveId} hidden={archiveView}
+            guideFocus={guideFocus} guideOpen={guideOpen} onResetView={() => setGuideFocus(null)} />
           <div className="heritage-tour__shade" aria-hidden="true" />
           {archiveView && archiveEra && <ArchiveImageView
             key={archiveEra.id}
@@ -196,7 +198,7 @@ function TourExperience({ site, demo }: { site: (typeof SITES)[number]; demo: bo
             <p>{config.description}</p>
           </aside>}
 
-          {active && !archiveView && <aside className="heritage-tour__hotspot-card" aria-live="polite">
+          {active && !archiveView && !guideOpen && <aside className="heritage-tour__hotspot-card" aria-live="polite">
             <button type="button" className="heritage-tour__card-close" aria-label="Close hotspot details" onClick={() => setActiveId(null)}>×</button>
             <span>Point of interest</span><h2>{active.title}</h2><p>{active.body}</p>
           </aside>}
@@ -261,7 +263,11 @@ function TourExperience({ site, demo }: { site: (typeof SITES)[number]; demo: bo
       <TranscriptSheet open={transcript} onClose={() => setTranscript(false)} site={site} story={story} />
       {guideOpen && <GuideSheet siteId={site.id} title={`${site.name} · ${config.year}`} accent={site.accent}
         context={guideContext} hotspots={config.hotspots} onClose={() => setGuideOpen(false)}
-        onHotspot={(id) => { setArchiveView(false); setActiveId(id); }} />}
+        onHotspot={(id) => {
+          setArchiveView(false);
+          setActiveId(id);
+          setGuideFocus({ id });
+        }} />}
       <Sheet
         open={memoryOpen}
         onClose={() => { if (!memoryBusy) { setMemoryOpen(false); setMemoryWallOpen(false); } }}
