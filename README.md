@@ -1,16 +1,22 @@
 # Heirloom
 
-Every street has a story. Walk it, listen to it, and leave your own memory behind.
+Heirloom is a mobile-first Singapore heritage app for the **AI Voice Hackathon’s ElevenLabs track**. Explore three national monuments in 3D, listen to their stories, ask a voice guide about what you see, or use the Time Camera to reimagine your own photo across eras.
 
-Heirloom is a mobile-first, no-install heritage web app for Singapore, built for the *Common Ground Makeathon: Design × Tech × Culture* (working title "Singapore, Reimagined"). At three curated national monuments, visitors hold real archival photographs up against today's street, listen to (or read) a sourced story, try an optional game, and earn a stamp for their Heritage Passport.
+## How Heirloom uses ElevenLabs
+
+- **Multilingual narration.** ElevenLabs Text to Speech powers 24 bundled tracks. Each of the three sites has a **Summary** and **Full story** in English, Mandarin, Malay, and Tamil, with a transcript.
+- **Ask the guide.** ElevenLabs Scribe transcribes questions as visitors speak. They can review the transcript before sending it to an ElevenLabs Agent, which answers aloud in the question’s language using the current site, era, and story. The agent can move the 3D camera to a relevant hotspot or open a dated archive photograph.
+- **Narrated Time Camera.** OpenAI generates the past views and compares the original photo with the reconstructions. ElevenLabs voices that comparison as the slider advances from **Now → 2010 → 1990 → 1950**. This tour is in English.
+
+The live guide and Time Camera narration prefer ElevenLabs and can fall back to OpenAI. The bundled story audio can play without calling either provider.
+
+## Featured sites
 
 | Site | Area | Story |
 | --- | --- | --- |
 | Thian Hock Keng 天福宫 | Telok Ayer, Chinatown | Hokkien temple to Mazu on the old shoreline |
 | Sri Mariamman Temple ஸ்ரீ மாரியம்மன் கோவில் | South Bridge Road, Chinatown | Singapore's oldest Hindu temple |
 | Sultan Mosque مسجد سلطان | Kampong Glam | Royal mosque rebuilt by a whole community |
-
-Both stages of the two-person plan are complete. Start with the **[final report](docs/FINAL_REPORT.md)** (what was built, limits, known issues), then [docs/ACCEPTANCE.md](docs/ACCEPTANCE.md) and [docs/HANDOFF.md](docs/HANDOFF.md).
 
 ## Quick start
 
@@ -35,30 +41,12 @@ Run the API alongside it with `npm run dev:api` in a second terminal.
 
 Menu (☰) → **Demo tools** → *Simulate arrival*, or Map → *Demo: simulate arrival*. The arrival sheet is labelled **Demo** and never uses your real location. You can also pick any site on the Map/List and tap **I'm here**.
 
-## Demo script (2 minutes)
+## Two-minute demo
 
-**Before the demo (5 minutes):**
-1. Check that `.env` exists with `HEIRLOOM_ADMIN_TOKEN` and `HEIRLOOM_GUEST_SECRET` (copy `.env.example`; use long random values). Restart `npm run dev` after any change.
-2. If the venue Wi-Fi is doubtful, run `npm run media:vendor` once (see [Offline prep](#offline-prep)) and restart.
-3. Open http://localhost:5173. Go to Menu ☰ → **Demo tools** → *Reset this browser's progress…* → **Erase progress**. This gives a fresh passport, a fresh memory identity and no drafts. Optional: **Add 10 demo stamps** for a fuller passport and map (7 pressed in, 3 waiting in the tray; all labelled Demo).
-4. Open a second tab at **http://localhost:5173/admin**. Copy the token without showing it with `(Select-String -Path .env -Pattern '^HEIRLOOM_ADMIN_TOKEN=').Line.Split('=',2)[1] | Set-Clipboard` (PowerShell, repo root), paste it and press **Unlock moderation**. Leave this tab on *Pending*.
-5. Turn sound up. Sound effects are on by default (Menu ☰ → Preferences).
-
-**On stage:**
-
-| Time | Do this | Say |
-| --- | --- | --- |
-| 0:00 | Menu ☰ → Demo tools → **Simulate arrival: Thian Hock Keng** → the sheet shows **Demo** → *Explore this place* | GPS suggests nearby places while the app is open; this is a labelled simulation |
-| 0:15 | Step 1 **See the past** → *Past View* → switch era (c. 1890 → 1930–60 → Today) → tap hotspot ① → close | Real dated archive photos, sourced details |
-| 0:35 | Step 2 → play the story for a few seconds → **Stop** → open the transcript | Narration, or read it instead |
-| 0:45 | Step 4 **Guess the Year** → *Skip for now* (or play one round) | Optional; never blocks the stamp |
-| 0:55 | Step 5 **Leave a memory** → write a short note → **Share for review** → "waiting for review" → *Back* | Shared memories are moderated |
-| 1:10 | Step 6 **I've finished exploring** → reward → **Stamp my passport** → the book turns and zooms → drag the stamp, rotate ↻ → **Stamp here** | Earning and placing are separate; free placement, no slots |
-| 1:35 | Reload the page: the stamp is still there | Saved in this browser |
-| 1:40 | Switch to the **/admin** tab → *Refresh* → **Approve** the note → back to the site tab → reload `/site/thian-hock-keng` → the note is on the wall ("Your submissions: Published") | Only approved memories go public, and only on their own site |
-| 1:55 | **Next on the trail** → Sri Mariamman Temple | Move on |
-
-If something goes wrong: the map's **List** view and *I'm here* always work without location; reset from the menu and start again.
+1. Open **Thian Hock Keng** and start its 3D tour. Play the **Summary**, then switch the story language to hear another ElevenLabs track.
+2. Open **Ask the guide** and say “Can you show me where the shoreline used to be?” Review the transcript and send it. The guide replies aloud and can move the camera to the shoreline.
+3. Ask “Show me what it looked like back then” to open a dated photograph. Try a follow-up in Mandarin, Malay, or Tamil to hear the guide switch languages.
+4. In a second tab, open **Now**, capture or choose a photo, and generate the timeline. Prepare the past views before the demo, then press **Play tour** to hear the narration as the slider advances.
 
 ## Offline prep
 
@@ -66,7 +54,7 @@ Photographs are hotlinked from Wikimedia Commons and map tiles come from OpenStr
 - `npm run media:vendor` (needs internet once) downloads every Commons photo into `public/media/commons/` and writes `src/content/commons-local.json`, which the app then prefers. Restart the dev server (or rebuild for `npm start`).
 - Map tiles can't be vendored. Without them the map page shows a notice and the accessible list, and every place still works.
 - If a photo still fails, the app shows the paper background with "Photo unavailable", or a framed placeholder with *Try again*, instead of a broken image.
-- Narration uses the device voice, which works offline. Memories need the local API (`npm run dev` runs it on the same laptop), so they work without internet.
+- The bundled ElevenLabs story audio plays locally. The live guide and Time Camera generation need internet access. The device voice can read stories if their prepared audio is unavailable.
 
 ## Scripts
 
@@ -82,7 +70,7 @@ Photographs are hotlinked from Wikimedia Commons and map tiles come from OpenStr
 
 ## Configuration
 
-Copy `.env.example` to `.env`. Nothing is required for the core journey.
+Copy `.env.example` to `.env` to set up the live features. Bundled stories and the basic tours run without provider credentials. Keep API keys on the server and restart after changing `.env`.
 
 | Variable | Used by | Purpose |
 | --- | --- | --- |
@@ -91,17 +79,22 @@ Copy `.env.example` to `.env`. Nothing is required for the core journey.
 | `HEIRLOOM_ADMIN_TOKEN` | server | Moderator token for `/api/admin/*`. Without it, memories can be submitted (pending) but not approved |
 | `HEIRLOOM_DB_FILE` | server | SQLite file (default `server/data/heirloom.sqlite`) |
 | `HEIRLOOM_DATABASE_URL` | server | Optional hosted Postgres connection string; takes precedence over SQLite |
-| `ELEVENLABS_API_KEY`, `ELEVENLABS_VOICE_ID`, `ELEVENLABS_VOICE_NAME`, `ELEVENLABS_MODEL_ID` | narration script | Pre-generate narration. Never sent to the browser |
-| `OPENAI_API_KEY` | server | Voice guide fallback for live transcription, answers and speech |
-| `ELEVENLABS_API_KEY`, `ELEVENLABS_AGENT_ID` | server | Use ElevenLabs Scribe and an ElevenLabs Agent for the live guide |
+| `ELEVENLABS_API_KEY` | server and narration script | Access Scribe, ElevenLabs Agents, and Text to Speech |
+| `ELEVENLABS_AGENT_ID` | server | ElevenLabs Agent for **Ask the guide** |
+| `ELEVENLABS_VOICE_ID` | server and narration script | Voice for the narrated Time Camera and generated story audio |
+| `ELEVENLABS_VOICE_NAME`, `ELEVENLABS_MODEL_ID` | narration script | Optional display name and model override when generating story audio |
+| `OPENAI_API_KEY` | server | Time Camera image editing and visual comparison, plus live guide and speech fallback |
+| `OPENAI_IMAGE_MODEL` | server | Optional override for the Time Camera image editing model |
 
 ## Narration
 
-Without prepared audio, stories are read by the **device's own text-to-speech voice**, labelled "Device voice". With an ElevenLabs key:
+The repository includes the prepared audio for all four languages. To regenerate it, set `ELEVENLABS_API_KEY` and `ELEVENLABS_VOICE_ID`, then run these commands from the repository root (PowerShell).
 
-```bash
+```powershell
 npm run narration -- --langs en --dry-run
 npm run narration -- --langs en
+$env:ELEVENLABS_MODEL_ID = "eleven_v4"
+npm run narration -- --langs "zh,ms,ta"
 ```
 
 MP3s land in `public/audio/narration/` and are listed in `manifest.json`; the app then plays them, labelled "Synthetic voice generated with ElevenLabs". Files are cached by site, language, story version, voice and model, so each story is generated once.
@@ -114,8 +107,8 @@ Ask “Show me what it looked like back then” to open that tour's dated archiv
 
 The guide matches spoken English, Mandarin, Malay or Tamil. Keep the guide's language setting on **Auto** or choose a language to help recognition, especially for short questions or noisy rooms. The guide works independently of the story language.
 
-- With `OPENAI_API_KEY`, OpenAI handles the complete voice flow.
 - For ElevenLabs, create a voice-enabled Agent with an empty first message and PCM audio output. Enable the `audio`, `agent_response`, and `agent_response_complete` client events. Put its ID in `ELEVENLABS_AGENT_ID` and supply an `ELEVENLABS_API_KEY` with access to the Agent and Scribe. For visual actions, enable `client_tool_call` and add two client tools: `focus_hotspot` with a string `hotspot_id` to focus the 3D camera, and `show_archive` with a string `archive_id` to reveal a dated photograph. Heirloom passes the valid IDs to the Agent.
+- The app sends the site and story context in a WebSocket contextual update at the start of the conversation.
 - When both providers are available, the guide prefers ElevenLabs and can use OpenAI if the ElevenLabs connection or reply fails.
 - For multilingual ElevenLabs replies, keep English as the Agent's default and add Chinese, Malay and Tamil under **Additional Languages**. Enable the **Language** override in the Agent's **Security** settings and add the **Language detection** system tool for short questions where transcription has no language result.
 
@@ -128,9 +121,10 @@ src/
   state/          app-wide stores (progress, preferences)
   features/       home, map, location, site (Past View, Live preview), audio, game, completion, passport, profile, info
   components/     shell, buttons, sheets, toasts, framed images
-server/           Express + SQLite API: guest identity, memories with enforced moderation
+server/           Express API for the live guide, Time Camera, guest identity and moderated memories
 scripts/assets/   generators for stamps, badge pins, avatars, brand, decor and the 3D passport (GLB)
 public/assets/    generated artwork (committed)
+public/audio/     bundled ElevenLabs narration and playback manifest
 tests/            Vitest unit + API tests
 docs/             handoff, sources register, asset specs, acceptance results
 ```
@@ -138,6 +132,8 @@ docs/             handoff, sources register, asset specs, acceptance results
 ## Deploying
 
 Any Node 22.13+ host (Render, Railway, Fly.io, a VM): `npm install && npm run build`, then `npm start`. Serve over HTTPS. Set `HEIRLOOM_GUEST_SECRET` and `HEIRLOOM_ADMIN_TOKEN`, and give `HEIRLOOM_DB_FILE` a persistent disk if memories should survive redeploys.
+
+Set the provider keys and IDs from [Configuration](#configuration) in the hosting dashboard to enable the live guide and Time Camera.
 
 ### Vercel
 
