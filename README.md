@@ -91,7 +91,9 @@ Copy `.env.example` to `.env`. Nothing is required for the core journey.
 | `HEIRLOOM_ADMIN_TOKEN` | server | Moderator token for `/api/admin/*`. Without it, memories can be submitted (pending) but not approved |
 | `HEIRLOOM_DB_FILE` | server | SQLite file (default `server/data/heirloom.sqlite`) |
 | `HEIRLOOM_DATABASE_URL` | server | Optional hosted Postgres connection string; takes precedence over SQLite |
-| `ELEVENLABS_API_KEY`, `ELEVENLABS_VOICE_ID`, `ELEVENLABS_VOICE_NAME`, `ELEVENLABS_MODEL_ID` | `scripts/generate-narration.mjs` only | Pre-generate narration. Never sent to the browser |
+| `ELEVENLABS_API_KEY`, `ELEVENLABS_VOICE_ID`, `ELEVENLABS_VOICE_NAME`, `ELEVENLABS_MODEL_ID` | narration script | Pre-generate narration. Never sent to the browser |
+| `OPENAI_API_KEY` | server | Voice guide fallback for live transcription, answers and speech |
+| `ELEVENLABS_API_KEY`, `ELEVENLABS_AGENT_ID` | server | Use ElevenLabs Scribe and an ElevenLabs Agent for the live guide |
 
 ## Narration
 
@@ -103,6 +105,19 @@ npm run narration -- --langs en
 ```
 
 MP3s land in `public/audio/narration/` and are listed in `manifest.json`; the app then plays them, labelled "Synthetic voice generated with ElevenLabs". Files are cached by site, language, story version, voice and model, so each story is generated once.
+
+### Ask the guide
+
+Open a 3D tour and select **Ask the guide**. Tap to speak, then review the live transcript and select **Ask** to hear the reply. The microphone requires localhost or HTTPS. Guide keys stay on the server, and the server must restart after `.env` changes.
+
+Ask “Show me what it looked like back then” to open that tour's dated archive photograph while the guide speaks.
+
+The guide matches spoken English, Mandarin, Malay or Tamil. Keep the guide's language setting on **Auto** or choose a language to help recognition, especially for short questions or noisy rooms. The guide works independently of the story language.
+
+- With `OPENAI_API_KEY`, OpenAI handles the complete voice flow.
+- For ElevenLabs, create a voice-enabled Agent with an empty first message and PCM audio output. Enable the `audio`, `agent_response`, and `agent_response_complete` client events. Put its ID in `ELEVENLABS_AGENT_ID` and supply an `ELEVENLABS_API_KEY` with access to the Agent and Scribe. For visual actions, enable `client_tool_call` and add two client tools: `focus_hotspot` with a string `hotspot_id` to focus the 3D camera, and `show_archive` with a string `archive_id` to reveal a dated photograph. Heirloom passes the valid IDs to the Agent.
+- When both providers are available, the guide prefers ElevenLabs and can use OpenAI if the ElevenLabs connection or reply fails.
+- For multilingual ElevenLabs replies, keep English as the Agent's default and add Chinese, Malay and Tamil under **Additional Languages**. Enable the **Language** override in the Agent's **Security** settings and add the **Language detection** system tool for short questions where transcription has no language result.
 
 ## Project layout
 
@@ -130,4 +145,4 @@ Vercel uses the catch-all API function in `api/[...route].mjs`; memory submissio
 
 ## Honesty notes
 
-Archival photographs are real and credited; dates are only as precise as the archive's. English stories are curated from NHB Roots.sg and NLB sources; 中文 and Bahasa Melayu are AI-assisted **draft** translations awaiting review; Tamil is not yet available. Soundscapes are synthesised in the browser and labelled illustrative. The passport is a keepsake, not an official document. Heirloom is not affiliated with NHB, NLB or the featured places of worship. Details: [docs/CONTENT_SOURCES.md](docs/CONTENT_SOURCES.md).
+Archival photographs are real and credited, and their dates are only as precise as the archive's. English stories are curated from NHB Roots.sg and NLB sources. The 中文, Bahasa Melayu and தமிழ் stories are AI-assisted **draft** translations awaiting review. Soundscapes are synthesised in the browser and labelled illustrative. The passport is a keepsake, not an official document. Heirloom is not affiliated with NHB, NLB or the featured places of worship. Details are in [docs/CONTENT_SOURCES.md](docs/CONTENT_SOURCES.md).

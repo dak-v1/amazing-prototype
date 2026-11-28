@@ -7,6 +7,8 @@ import path from "node:path";
 import { createMemoryRepo, MEMORY_STATUSES, openDatabase, seedSampleMemories } from "./db.mjs";
 import { createPostgresMemoryRepo } from "./db-postgres.mjs";
 import { ValidationError, validateSubmission, LIMITS, SITE_IDS } from "./validation.mjs";
+import { mountGuide } from "./guide.mjs";
+import { mountTimeCamera } from "./time-camera.mjs";
 
 function rateLimiter({ limit, windowMs }) {
   const hits = new Map();
@@ -75,7 +77,7 @@ export function createApp({
       "X-Content-Type-Options": "nosniff",
       "Referrer-Policy": "strict-origin-when-cross-origin",
       "X-Frame-Options": "DENY",
-      "Permissions-Policy": "geolocation=(self), camera=(self), microphone=()",
+      "Permissions-Policy": "geolocation=(self), camera=(self), microphone=(self)",
     });
     next();
   });
@@ -99,6 +101,8 @@ export function createApp({
     const guestId = "g_" + randomUUID();
     res.status(201).json({ guestId, token: `${guestId}.${sign(guestId)}` });
   });
+  mountGuide(app, verifyGuest, rateLimiter);
+  mountTimeCamera(app, verifyGuest, rateLimiter);
 
   app.post("/api/memories", async (req, res) => {
     const guestId = verifyGuest(req);

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type TouchEvent as ReactTouchEvent } from "react";
 import { useNavigate, useParams, useSearchParams } from "react-router";
-import { ArrowLeft, BookOpen, ChevronDown, ChevronLeft, ChevronRight, FileText, Globe2, Image as ImageIcon, Info, MessageSquareHeart, Pause, Play, RotateCcw, SkipBack, SkipForward, Stamp, Volume2 } from "lucide-react";
+import { ArrowLeft, BookOpen, ChevronDown, ChevronLeft, ChevronRight, FileText, Globe2, Image as ImageIcon, Info, MessageSquareHeart, Mic, Pause, Play, RotateCcw, SkipBack, SkipForward, Stamp, Volume2 } from "lucide-react";
 import { findSite, SITES } from "../../content/sites";
 import { LANGUAGE_BY_CODE } from "../../content/languages";
 import type { NarrationTrack } from "../../services/audio/narration";
@@ -16,6 +16,7 @@ import { Immersive } from "../site/PastView";
 import { useSiteStory } from "../audio/useSiteStory";
 import { HeritageScene } from "./HeritageScene";
 import { tourConfig } from "./config";
+import { GuideSheet } from "./GuideSheet";
 import type { EarnResult } from "../../services/progress";
 import { progress } from "../../state/progress";
 import { StampReward } from "../completion/Completion";
@@ -38,11 +39,13 @@ function TourExperience({ site, demo }: { site: (typeof SITES)[number]; demo: bo
   const { player, manifest } = useAudio();
   const narration = useNarration();
   const [activeId, setActiveId] = useState<string | null>(null);
+  const [guideFocus, setGuideFocus] = useState<{ id: string } | null>(null);
   const [archiveView, setArchiveView] = useState(false);
   const [archiveIndex, setArchiveIndex] = useState(0);
   const [archivePlaying, setArchivePlaying] = useState(true);
   const [storyMode, setStoryMode] = useState<"summary" | "full">("full");
   const [transcript, setTranscript] = useState(false);
+  const [guideOpen, setGuideOpen] = useState(false);
   const [aboutOpen, setAboutOpen] = useState(false);
   const [memoryOpen, setMemoryOpen] = useState(false);
   const [memoryBusy, setMemoryBusy] = useState(false);
@@ -55,6 +58,9 @@ function TourExperience({ site, demo }: { site: (typeof SITES)[number]; demo: bo
     [site],
   );
   const archiveEra = archiveEras[archiveIndex] ?? archiveEras[0] ?? site.eras[0];
+  const guideArchives = useMemo(() => archiveEras.map((era) => ({
+    id: era.id, date: era.image.dateLabel, caption: era.caption,
+  })), [archiveEras]);
   const active = config.hotspots.find((h) => h.id === activeId);
   const bcp47 = LANGUAGE_BY_CODE.get(story.lang)?.bcp47 ?? "en-SG";
 
@@ -93,8 +99,24 @@ function TourExperience({ site, demo }: { site: (typeof SITES)[number]; demo: bo
   const finishVisit = () => {
     setStampReward(progress.earnStamp(site.id, site.stamp.id));
   };
+  const showGuideArchive = (id: string) => {
+    const index = archiveEras.findIndex((era) => era.id === id);
+    if (index < 0) return;
+    setArchiveIndex(index);
+    setArchivePlaying(false);
+    setArchiveView(true);
+    setActiveId(null);
+    setAboutOpen(false);
+  };
   const playing = narration.status === "playing";
   const sentence = narration.currentSentence || selectedTrack.paragraphs[0] || story.version.title;
+  const guideContext = [
+    `Landmark: ${site.name}. Reconstruction: ${config.year}. ${config.description}`,
+    `View: ${archiveView ? `Archive, ${archiveEra?.image.dateLabel}: ${archiveEra?.caption}` : "3D historical reconstruction"}`,
+    `Narration language: ${bcp47}. Current story passage: ${sentence}`,
+    `Selected point: ${active?.label ?? "None"}. Scene points: ${config.hotspots.map(({ id, label, body }) => `${id} (${label}): ${body}`).join(" ")}`,
+    `Curated story: ${(site.story.versions.en ?? story.version).paragraphs.join(" ")}`,
+  ].join("\n");
   const position = narration.segmentCount ? Math.min(100, ((narration.segment + 1) / narration.segmentCount) * 100) : 0;
   const voiceSource = narration.mode === "file"
     ? narration.voiceLabel?.toLowerCase().includes("elevenlabs") ? "ElevenLabs narration" : "Prepared narration"
@@ -136,7 +158,8 @@ function TourExperience({ site, demo }: { site: (typeof SITES)[number]; demo: bo
     <>
       <Immersive label={`${site.name} immersive 3D tour`} onClose={() => navigate("/map")}>
         <main className={`heritage-tour heritage-tour--${site.accent}`} onTouchStartCapture={startTourSwipe} onTouchEndCapture={endTourSwipe}>
-          <HeritageScene site={site} hotspots={config.hotspots} activeId={activeId} onHotspot={setActiveId} hidden={archiveView} />
+          <HeritageScene site={site} config={config} activeId={activeId} onHotspot={setActiveId} hidden={archiveView}
+            guideFocus={guideFocus} guideOpen={guideOpen} onResetView={() => setGuideFocus(null)} />
           <div className="heritage-tour__shade" aria-hidden="true" />
           {archiveView && archiveEra && <ArchiveImageView
             key={archiveEra.id}
@@ -144,6 +167,7 @@ function TourExperience({ site, demo }: { site: (typeof SITES)[number]; demo: bo
             index={archiveIndex % Math.max(archiveEras.length, 1)}
             count={Math.max(archiveEras.length, 1)}
             playing={archivePlaying}
+            guideOpen={guideOpen}
             onPrevious={() => setArchiveIndex((index) => (index - 1 + archiveEras.length) % archiveEras.length)}
             onNext={() => setArchiveIndex((index) => (index + 1) % archiveEras.length)}
             onTogglePlaying={() => setArchivePlaying((playing) => !playing)}
@@ -177,17 +201,17 @@ function TourExperience({ site, demo }: { site: (typeof SITES)[number]; demo: bo
           </header>
 
           <div className="heritage-tour__era">
-            <span>{config.year}</span><span>{config.period}</span>
-            <button type="button" className="heritage-tour__about-toggle" aria-expanded={aboutOpen} onClick={() => setAboutOpen((open) => !open)}>
+            <span>{archiveView ? archiveEra.image.dateLabel : config.year}</span><span>{archiveView ? "Archive image" : config.period}</span>
+            {!archiveView && <button type="button" className="heritage-tour__about-toggle" aria-expanded={aboutOpen} onClick={() => setAboutOpen((open) => !open)}>
               <Info size={15} /> About this reconstruction
-            </button>
+            </button>}
           </div>
-          {aboutOpen && <aside className="heritage-tour__about" role="region" aria-label="About this 3D reconstruction">
+          {aboutOpen && !archiveView && <aside className="heritage-tour__about" role="region" aria-label="About this 3D reconstruction">
             <p><strong>Historical interpretation</strong><br />{config.modelNote}</p>
             <p>{config.description}</p>
           </aside>}
 
-          {active && !archiveView && <aside className="heritage-tour__hotspot-card" aria-live="polite">
+          {active && !archiveView && !guideOpen && <aside className="heritage-tour__hotspot-card" aria-live="polite">
             <button type="button" className="heritage-tour__card-close" aria-label="Close hotspot details" onClick={() => setActiveId(null)}>×</button>
             <span>Point of interest</span><h2>{active.title}</h2><p>{active.body}</p>
           </aside>}
@@ -195,7 +219,7 @@ function TourExperience({ site, demo }: { site: (typeof SITES)[number]; demo: bo
           <section className="heritage-tour__story" aria-label="Narrated tour">
             <div className="heritage-tour__caption" aria-live="polite" aria-atomic="true" key={`${storyMode}-${narration.segment}-${sentence}`}>
               <span className="heritage-tour__caption-kicker">{storyMode === "summary" ? "Quick summary" : "The story of this place"}<span className="heritage-tour__voice-source"> · {voiceSource}</span></span>
-              <p>{sentence}</p>
+              <p lang={bcp47}>{sentence}</p>
               <span className="heritage-tour__caption-index">{narration.segmentCount ? `${String(narration.segment + 1).padStart(2, "0")} / ${String(narration.segmentCount).padStart(2, "0")}` : "Caption"}</span>
             </div>
 
@@ -212,6 +236,11 @@ function TourExperience({ site, demo }: { site: (typeof SITES)[number]; demo: bo
                 </label>
                 <div className="heritage-tour__dock-actions">
                   <Button variant="secondary" size="sm" icon={<FileText size={16} />} onClick={() => setTranscript(true)}>Transcript</Button>
+                  <Button className="heritage-tour__guide" variant="secondary" size="sm" icon={<Mic size={16} />} onClick={() => {
+                    player.pause();
+                    if (archiveView) setArchivePlaying(false);
+                    setGuideOpen(true);
+                  }}>Ask the guide</Button>
                   <button type="button" className="heritage-tour__memory-toggle" onClick={() => { setMemoryWallOpen(false); setMemoryOpen(true); }}>
                     <MessageSquareHeart size={15} /> Leave a memory
                   </button>
@@ -245,6 +274,14 @@ function TourExperience({ site, demo }: { site: (typeof SITES)[number]; demo: bo
         </main>
       </Immersive>
       <TranscriptSheet open={transcript} onClose={() => setTranscript(false)} site={site} story={story} />
+      {guideOpen && <GuideSheet siteId={site.id} title={`${site.name} · ${config.year}`} accent={site.accent}
+        context={guideContext} hotspots={config.hotspots} onClose={() => setGuideOpen(false)}
+        archives={guideArchives} defaultArchive={config.referenceEra} archiveOpen={archiveView} onArchive={showGuideArchive}
+        onHotspot={(id) => {
+          setArchiveView(false);
+          setActiveId(id);
+          setGuideFocus({ id });
+        }} />}
       <Sheet
         open={memoryOpen}
         onClose={() => { if (!memoryBusy) { setMemoryOpen(false); setMemoryWallOpen(false); } }}
@@ -275,6 +312,7 @@ function ArchiveImageView({
   index,
   count,
   playing,
+  guideOpen,
   onPrevious,
   onNext,
   onTogglePlaying,
@@ -283,12 +321,13 @@ function ArchiveImageView({
   index: number;
   count: number;
   playing: boolean;
+  guideOpen: boolean;
   onPrevious: () => void;
   onNext: () => void;
   onTogglePlaying: () => void;
 }) {
   return (
-    <figure className="heritage-tour__archive-view" aria-label={`Historical image from ${era.image.dateLabel}`}>
+    <figure className={guideOpen ? "heritage-tour__archive-view heritage-tour__archive-view--with-guide" : "heritage-tour__archive-view"} aria-label={`Historical image from ${era.image.dateLabel}`}>
       <div className="heritage-tour__archive-blur" style={{ backgroundImage: `url("${era.image.src}")` }} aria-hidden="true" />
       <div className="heritage-tour__archive-shade" aria-hidden="true" />
       <img className="heritage-tour__archive-image" src={era.image.src} alt={era.image.alt} />
@@ -297,7 +336,7 @@ function ArchiveImageView({
         <p>{era.caption}</p>
         <small>{era.image.credit.creator} · {era.image.credit.collection}</small>
       </figcaption>
-      {count > 1 && <div className="heritage-tour__archive-controls" aria-label="Archive image carousel">
+      {count > 1 && !guideOpen && <div className="heritage-tour__archive-controls" aria-label="Archive image carousel">
         <button type="button" aria-label="Previous archive image" onClick={onPrevious}><ChevronLeft size={18} /></button>
         <span aria-hidden="true">{index + 1} / {count}</span>
         <button type="button" aria-label={playing ? "Pause archive carousel" : "Play archive carousel"} onClick={onTogglePlaying}>

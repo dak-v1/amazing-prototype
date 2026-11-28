@@ -36,7 +36,7 @@ export function AboutPage() {
         <li>Every historical view is a real photograph from a public collection. Heirloom does not generate "historical" images with AI.</li>
         <li>Dates are shown exactly as precisely as the holding archive records them ("c. 1890", "between 1930 and 1960"). The timeline only shows eras we have photographs for.</li>
         <li>Each hotspot is marked either as a <strong>sourced fact</strong> (with a link) or as <strong>what you can see</strong> (an observation about the picture).</li>
-        <li>Stories are written from the sources listed below. English is the curated version. The 中文 and Bahasa Melayu versions are draft translations prepared with AI assistance and are awaiting review by fluent community reviewers. A Tamil version is not yet available.</li>
+        <li>Stories are written from the sources listed below. English is the curated version. The 中文, Bahasa Melayu and தமிழ் versions are draft translations prepared with AI assistance and are awaiting review by fluent community reviewers.</li>
         <li>Narration is a synthetic ElevenLabs voice, not a historical recording. Soundscapes are synthesised in your browser to suggest a mood; they are not historical recordings.</li>
         <li>One game photograph (Thian Hock Keng, 1928) is identified by us, not by the archive; it is labelled as such.</li>
       </ul>
@@ -102,6 +102,8 @@ export function PrivacyPage() {
       <p>The camera is used only if you open the Live Time Window preview. The video stays on your device, is never recorded or uploaded, and stops as soon as you close the preview.</p>
       <h2>Sound</h2>
       <p>Narration and soundscapes play only after you press play. Arriving at a place never starts sound.</p>
+      <h2>Ask the guide</h2>
+      <p>The guide requests microphone access when you tap to speak. Audio goes to ElevenLabs or OpenAI for live transcription. The question you confirm and the tour context go to the selected provider for a spoken reply. The microphone stops when you finish or close the guide. Heirloom does not save guide questions in your passport or publish them as memories.</p>
       <h2>Shared memories</h2>
       <p>
         Leaving a photo memory, note or drawing is optional and never affects your stamp. Photos and words you submit are stored on the Heirloom server with an anonymous guest ID that this browser keeps; there is no account and no email. A display name is optional and is shown with your memory if you give one.
@@ -114,7 +116,7 @@ export function PrivacyPage() {
       </p>
       <h2>Third parties</h2>
       <p>
-        Photographs load from Wikimedia Commons, and map tiles from OpenStreetMap. Those services receive normal web requests (such as your IP address) when your browser fetches images. The “Directions” button opens Google Maps in a new tab. Narration is generated in advance with ElevenLabs; your device never contacts ElevenLabs.
+        Photographs load from Wikimedia Commons, and map tiles from OpenStreetMap. Those services receive normal web requests (such as your IP address) when your browser fetches images. The “Directions” button opens Google Maps in a new tab. Story narration can play from audio generated in advance with ElevenLabs.
       </p>
       <h2>Analytics</h2>
       <p>Heirloom keeps a small, local-only log of events such as “stamp earned”, to help us test. It contains no memory text and no location, and it is not sent anywhere.</p>

@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
-import { useNavigate } from "react-router";
 import { ArrowLeft, Camera, Check, ChevronRight, Compass, Image as ImageIcon, MapPin, Mic2, Pause, Play, RotateCcw, Volume2, X } from "lucide-react";
 import { SITES } from "../../content/sites";
 import { Button, IconButton } from "../../components/Button";
@@ -9,6 +8,7 @@ import { useSiteStory } from "../audio/useSiteStory";
 import { Immersive } from "../site/PastView";
 import { HeritageScene } from "../tour/HeritageScene";
 import { tourConfig } from "../tour/config";
+import { TimeCamera } from "./TimeCamera";
 import "../site/site.css";
 import "../tour/tour.css";
 import "./now.css";
@@ -97,8 +97,14 @@ function makePanorama(frames: string[]) {
 }
 
 export function NowPage() {
+  const [archiveOpen, setArchiveOpen] = useState(false);
+  return archiveOpen
+    ? <ArchiveNowPage onBack={() => setArchiveOpen(false)} />
+    : <TimeCamera onOpenArchive={() => setArchiveOpen(true)} />;
+}
+
+function ArchiveNowPage({ onBack }: { onBack: () => void }) {
   const geo = useGeo();
-  const navigate = useNavigate();
   const [siteId, setSiteId] = useState(DEMO_SITE_ID);
   const site = SITES.find((item) => item.id === siteId) ?? SITES[0];
   const pastEras = useMemo(
@@ -321,7 +327,7 @@ export function NowPage() {
       <TimePanorama src="/assets/now/camera-present-panorama.jpg" alt="Present-day panoramic view" rotation={panoramaRotation} half="present" />
       <div className="now-time-window__seam" aria-hidden="true" />
       <div className="now-time-window__controls">
-        <IconButton label="Back to home" variant="dark" onClick={() => navigate("/")}><ArrowLeft size={21} /></IconButton>
+        <IconButton label="Back to time camera" variant="dark" onClick={onBack}><ArrowLeft size={21} /></IconButton>
         <IconButton label="Continue to the archive and 3D tour" variant="dark" onClick={continueFromTimeWindow}><ChevronRight size={22} /></IconButton>
       </div>
     </div>;
@@ -330,6 +336,7 @@ export function NowPage() {
   return (
     <div className={`page now-page now-page--${site.accent}`}>
       <header className="now-flow__head">
+        <IconButton label="Back to time camera" onClick={onBack}><ArrowLeft size={21} /></IconButton>
         <div>
           <p className="label"><Compass size={15} aria-hidden="true" /> Camera Now · Travel through time</p>
           <h1>Meet this place in another time.</h1>
@@ -442,7 +449,7 @@ export function NowPage() {
 
       {step === "explore" && <Immersive label={`${site.name} historical 3D reconstruction`} onClose={backToEra}>
         <main className={`now-explore now-explore--${site.accent}`}>
-          <HeritageScene site={site} hotspots={config.hotspots} activeId={activeHotspotId} onHotspot={setActiveHotspotId} hint="Drag to rotate 360° · pinch or use + / − to zoom · tap a marker for its story" />
+          <HeritageScene site={site} config={config} activeId={activeHotspotId} onHotspot={setActiveHotspotId} hint="Drag to rotate 360° · pinch or use + / − to zoom · tap a marker for its story" />
           <div className="now-explore__shade" aria-hidden="true" />
           <header className="now-explore__top">
             <IconButton label="Back to era selection" variant="dark" onClick={backToEra}><ArrowLeft size={20} /></IconButton>
