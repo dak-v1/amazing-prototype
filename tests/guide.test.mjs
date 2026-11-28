@@ -71,7 +71,7 @@ describe("heritage guide API", () => {
     const response = await post("ask", { ...question, question: edited, provider: "elevenlabs" });
     expect(response.status).toBe(200);
     expect(await response.json()).toEqual({
-      provider: "openai", answer: "The shore was near the temple.", hotspot: "shore", mime: "audio/mpeg",
+      provider: "openai", answer: "The shore was near the temple.", hotspot: "shore", archive: null, mime: "audio/mpeg",
       audio: Buffer.from("sample audio").toString("base64"),
     });
     expect(calls.map(({ path }) => path)).toEqual(["/v1/convai/conversation/get-signed-url", "/v1/responses", "/v1/audio/speech"]);
@@ -79,7 +79,10 @@ describe("heritage guide API", () => {
     expect(calls[2].body.input).toBe("The shore was near the temple.");
   });
 
-  it("prefers the ElevenLabs Agent and packages its spoken reply for playback", async () => {
+  it.each([
+    ["focus_hotspot", { hotspot_id: "shore" }, "shore", null],
+    ["show_archive", { archive_id: "c1890" }, null, "c1890"],
+  ])("handles the ElevenLabs %s tool and packages the spoken reply", async (tool, parameters, hotspot, archive) => {
     vi.stubEnv("OPENAI_API_KEY", "test-openai-key");
     vi.stubEnv("ELEVENLABS_API_KEY", "test-elevenlabs-key");
     vi.stubEnv("ELEVENLABS_AGENT_ID", "test-agent");
@@ -96,7 +99,7 @@ describe("heritage guide API", () => {
           this.message({ type: "conversation_initiation_metadata", conversation_initiation_metadata_event: { agent_output_audio_format: "pcm_16000" } });
         }
         if (event.type === "user_message") {
-          this.message({ type: "client_tool_call", client_tool_call: { tool_call_id: "1", tool_name: "focus_hotspot", parameters: { hotspot_id: "shore" } } });
+          this.message({ type: "client_tool_call", client_tool_call: { tool_call_id: "1", tool_name: tool, parameters } });
           this.message({ type: "audio", audio_event: { audio_base_64: "AAAAAA==" } });
           this.message({ type: "agent_response", agent_response_event: { agent_response: "The shore was near the temple." } });
           this.message({ type: "agent_response_complete" });
@@ -107,12 +110,34 @@ describe("heritage guide API", () => {
     vi.stubGlobal("WebSocket", AgentSocket);
     const vendorFetch = vi.fn(async () => Response.json({ signed_url: "wss://example.test" }));
     vi.stubGlobal("fetch", vendorFetch);
-    const response = await post("ask", question);
+    const response = await post("ask", { ...question, archives: [{ id: "c1890", date: "c. 1890", caption: "The temple's street frontage." }], defaultArchive: "c1890" });
     expect(response.status).toBe(200);
     const reply = await response.json();
-    expect(reply).toMatchObject({ provider: "elevenlabs", answer: "The shore was near the temple.", hotspot: "shore", mime: "audio/wav" });
+    expect(reply).toMatchObject({ provider: "elevenlabs", answer: "The shore was near the temple.", hotspot, archive, mime: "audio/wav" });
     expect(Buffer.from(reply.audio, "base64").toString("ascii", 0, 4)).toBe("RIFF");
     expect(vendorFetch).toHaveBeenCalledTimes(1);
     expect(events.find(({ type }) => type === "user_message").text).toBe(question.question);
+  });
+
+  it("uses the archive selected by OpenAI in preference to a hotspot", async () => {
+    vi.stubEnv("OPENAI_API_KEY", "test-openai-key");
+    vi.stubGlobal("fetch", vi.fn(async (url, options) => {
+      if (!url.endsWith("/responses")) return new Response("sample audio");
+      const body = JSON.parse(options.body);
+      expect(body.text.format.schema.properties.archive.enum).toEqual([null, "c1880", "c1910"]);
+      expect(JSON.parse(body.input).defaultArchive).toBe("c1910");
+      return Response.json({ output: [{ content: [{ type: "output_text",
+        text: JSON.stringify({ answer: "Here is the photograph of the temple.", hotspot: "gopuram", archive: "c1910" }),
+      }] }] });
+    }));
+    const response = await post("ask", {
+      siteId: "sri-mariamman-temple", question: "Show me what it looked like back then.", hotspots: ["gopuram"],
+      archives: [{ id: "c1880", date: "c. 1880" }, { id: "c1910", date: "c. 1910" }], defaultArchive: "c1910",
+    });
+    expect(response.status).toBe(200);
+    expect(await response.json()).toMatchObject({
+      provider: "openai", hotspot: null, archive: "c1910",
+      answer: "This archive photograph is dated around 1910. Here is the photograph of the temple.",
+    });
   });
 });

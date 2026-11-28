@@ -110,8 +110,10 @@ MP3s land in `public/audio/narration/` and are listed in `manifest.json`; the ap
 
 Open a 3D tour and select **Ask the guide**. Tap to speak, then review the live transcript and select **Ask** to hear the reply. The microphone requires localhost or HTTPS. Guide keys stay on the server, and the server must restart after `.env` changes.
 
+Ask “Show me what it looked like back then” to open that tour's dated archive photograph while the guide speaks.
+
 - With `OPENAI_API_KEY`, OpenAI handles the complete voice flow.
-- For ElevenLabs, create a voice-enabled Agent with an empty first message and PCM audio output. Enable the `audio`, `agent_response`, and `agent_response_complete` client events. Put its ID in `ELEVENLABS_AGENT_ID` and supply an `ELEVENLABS_API_KEY` with access to the Agent and Scribe. If you configure the optional `focus_hotspot` client tool, enable `client_tool_call` and give it one string argument called `hotspot_id`. Heirloom passes the valid scene IDs to the Agent.
+- For ElevenLabs, create a voice-enabled Agent with an empty first message and PCM audio output. Enable the `audio`, `agent_response`, and `agent_response_complete` client events. Put its ID in `ELEVENLABS_AGENT_ID` and supply an `ELEVENLABS_API_KEY` with access to the Agent and Scribe. For visual actions, enable `client_tool_call` and add two client tools: `focus_hotspot` with a string `hotspot_id` to focus the 3D camera, and `show_archive` with a string `archive_id` to reveal a dated photograph. Heirloom passes the valid IDs to the Agent.
 - When both providers are available, the guide prefers ElevenLabs and can use OpenAI if the ElevenLabs connection or reply fails.
 
 ## Project layout

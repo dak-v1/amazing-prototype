@@ -1,5 +1,6 @@
 .tour-guide { align-items: flex-end; }
 .tour-guide .sheet__backdrop { background: rgb(13 15 12 / .32); }
+.tour-guide--archive .sheet__backdrop { background: rgb(13 15 12 / .13); }
 .tour-guide .sheet__panel {
   width: min(100%, 540px);
   max-height: 57dvh;

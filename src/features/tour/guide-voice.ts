@@ -3,11 +3,14 @@ import { guestToken } from "../../services/memories";
 export type GuideProvider = "elevenlabs" | "openai";
 export interface GuideStatus { provider: GuideProvider | null; openAiFallback: boolean }
 export interface GuideTurn { question: string; answer: string }
-export interface GuideReply { provider: GuideProvider; answer: string; audio: string; mime: string; hotspot: string | null }
+export interface GuideReply { provider: GuideProvider; answer: string; audio: string; mime: string; hotspot: string | null; archive: string | null }
+export interface GuideArchive { id: string; date: string; caption: string }
 export interface GuideInput {
   siteId: string;
   context: string;
   hotspots: string[];
+  archives: GuideArchive[];
+  defaultArchive: string;
   history: GuideTurn[];
   question: string;
   provider: GuideProvider;

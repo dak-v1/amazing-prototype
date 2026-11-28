@@ -58,6 +58,9 @@ function TourExperience({ site, demo }: { site: (typeof SITES)[number]; demo: bo
     [site],
   );
   const archiveEra = archiveEras[archiveIndex] ?? archiveEras[0] ?? site.eras[0];
+  const guideArchives = useMemo(() => archiveEras.map((era) => ({
+    id: era.id, date: era.image.dateLabel, caption: era.caption,
+  })), [archiveEras]);
   const active = config.hotspots.find((h) => h.id === activeId);
   const bcp47 = LANGUAGE_BY_CODE.get(story.lang)?.bcp47 ?? "en-SG";
 
@@ -95,6 +98,15 @@ function TourExperience({ site, demo }: { site: (typeof SITES)[number]; demo: bo
   };
   const finishVisit = () => {
     setStampReward(progress.earnStamp(site.id, site.stamp.id));
+  };
+  const showGuideArchive = (id: string) => {
+    const index = archiveEras.findIndex((era) => era.id === id);
+    if (index < 0) return;
+    setArchiveIndex(index);
+    setArchivePlaying(false);
+    setArchiveView(true);
+    setActiveId(null);
+    setAboutOpen(false);
   };
   const playing = narration.status === "playing";
   const sentence = narration.currentSentence || selectedTrack.paragraphs[0] || story.version.title;
@@ -155,6 +167,7 @@ function TourExperience({ site, demo }: { site: (typeof SITES)[number]; demo: bo
             index={archiveIndex % Math.max(archiveEras.length, 1)}
             count={Math.max(archiveEras.length, 1)}
             playing={archivePlaying}
+            guideOpen={guideOpen}
             onPrevious={() => setArchiveIndex((index) => (index - 1 + archiveEras.length) % archiveEras.length)}
             onNext={() => setArchiveIndex((index) => (index + 1) % archiveEras.length)}
             onTogglePlaying={() => setArchivePlaying((playing) => !playing)}
@@ -188,12 +201,12 @@ function TourExperience({ site, demo }: { site: (typeof SITES)[number]; demo: bo
           </header>
 
           <div className="heritage-tour__era">
-            <span>{config.year}</span><span>{config.period}</span>
-            <button type="button" className="heritage-tour__about-toggle" aria-expanded={aboutOpen} onClick={() => setAboutOpen((open) => !open)}>
+            <span>{archiveView ? archiveEra.image.dateLabel : config.year}</span><span>{archiveView ? "Archive image" : config.period}</span>
+            {!archiveView && <button type="button" className="heritage-tour__about-toggle" aria-expanded={aboutOpen} onClick={() => setAboutOpen((open) => !open)}>
               <Info size={15} /> About this reconstruction
-            </button>
+            </button>}
           </div>
-          {aboutOpen && <aside className="heritage-tour__about" role="region" aria-label="About this 3D reconstruction">
+          {aboutOpen && !archiveView && <aside className="heritage-tour__about" role="region" aria-label="About this 3D reconstruction">
             <p><strong>Historical interpretation</strong><br />{config.modelNote}</p>
             <p>{config.description}</p>
           </aside>}
@@ -263,6 +276,7 @@ function TourExperience({ site, demo }: { site: (typeof SITES)[number]; demo: bo
       <TranscriptSheet open={transcript} onClose={() => setTranscript(false)} site={site} story={story} />
       {guideOpen && <GuideSheet siteId={site.id} title={`${site.name} · ${config.year}`} accent={site.accent}
         context={guideContext} hotspots={config.hotspots} onClose={() => setGuideOpen(false)}
+        archives={guideArchives} defaultArchive={config.referenceEra} archiveOpen={archiveView} onArchive={showGuideArchive}
         onHotspot={(id) => {
           setArchiveView(false);
           setActiveId(id);
@@ -298,6 +312,7 @@ function ArchiveImageView({
   index,
   count,
   playing,
+  guideOpen,
   onPrevious,
   onNext,
   onTogglePlaying,
@@ -306,12 +321,13 @@ function ArchiveImageView({
   index: number;
   count: number;
   playing: boolean;
+  guideOpen: boolean;
   onPrevious: () => void;
   onNext: () => void;
   onTogglePlaying: () => void;
 }) {
   return (
-    <figure className="heritage-tour__archive-view" aria-label={`Historical image from ${era.image.dateLabel}`}>
+    <figure className={guideOpen ? "heritage-tour__archive-view heritage-tour__archive-view--with-guide" : "heritage-tour__archive-view"} aria-label={`Historical image from ${era.image.dateLabel}`}>
       <div className="heritage-tour__archive-blur" style={{ backgroundImage: `url("${era.image.src}")` }} aria-hidden="true" />
       <div className="heritage-tour__archive-shade" aria-hidden="true" />
       <img className="heritage-tour__archive-image" src={era.image.src} alt={era.image.alt} />
@@ -320,7 +336,7 @@ function ArchiveImageView({
         <p>{era.caption}</p>
         <small>{era.image.credit.creator} · {era.image.credit.collection}</small>
       </figcaption>
-      {count > 1 && <div className="heritage-tour__archive-controls" aria-label="Archive image carousel">
+      {count > 1 && !guideOpen && <div className="heritage-tour__archive-controls" aria-label="Archive image carousel">
         <button type="button" aria-label="Previous archive image" onClick={onPrevious}><ChevronLeft size={18} /></button>
         <span aria-hidden="true">{index + 1} / {count}</span>
         <button type="button" aria-label={playing ? "Pause archive carousel" : "Play archive carousel"} onClick={onTogglePlaying}>

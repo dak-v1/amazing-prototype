@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState, type CSSProperties, type RefObject } from "react";
-import { AudioLines, Compass, MapPin, Mic, Send, Square, Volume2 } from "lucide-react";
+import { AudioLines, Compass, Image, MapPin, Mic, Send, Square, Volume2 } from "lucide-react";
 import { Button } from "../../components/Button";
 import { Sheet } from "../../components/Sheet";
 import type { TourHotspot } from "./config";
-import { askGuide, guideStatus, listenForQuestion, replyAudioUrl, type GuideProvider, type GuideTurn } from "./guide-voice";
+import { askGuide, guideStatus, listenForQuestion, replyAudioUrl, type GuideArchive, type GuideProvider, type GuideTurn } from "./guide-voice";
 import "./guide.css";
 
 type Phase = "idle" | "connecting" | "listening" | "finishing" | "review" | "thinking" | "speaking" | "answered";
@@ -13,9 +13,13 @@ interface GuideSheetProps {
   title: string;
   context: string;
   hotspots: TourHotspot[];
+  archives: GuideArchive[];
+  defaultArchive: string;
+  archiveOpen: boolean;
   accent: string;
   onClose: () => void;
   onHotspot: (id: string) => void;
+  onArchive: (id: string) => void;
 }
 
 const LEVELS = [0.16, 0.23, 0.37, 0.62, 0.42, 0.81, 0.58, 1, 0.73, 0.5, 0.7, 0.38, 0.51, 0.3, 0.19, 0.12];
@@ -53,11 +57,12 @@ function Waveform({ analyser, active }: { analyser: RefObject<AnalyserNode | nul
   </div>;
 }
 
-export function GuideSheet({ siteId, title, context, hotspots, accent, onClose, onHotspot }: GuideSheetProps) {
+export function GuideSheet({ siteId, title, context, hotspots, archives, defaultArchive, archiveOpen, accent, onClose, onHotspot, onArchive }: GuideSheetProps) {
   const [phase, setPhase] = useState<Phase>("idle");
   const [draft, setDraft] = useState("");
   const [history, setHistory] = useState<GuideTurn[]>([]);
   const [lastHotspot, setLastHotspot] = useState<TourHotspot>();
+  const [lastArchive, setLastArchive] = useState<GuideArchive>();
   const [provider, setProvider] = useState<GuideProvider>();
   const [error, setError] = useState("");
   const draftRef = useRef("");
@@ -197,13 +202,16 @@ export function GuideSheet({ siteId, title, context, hotspots, accent, onClose, 
     setError("");
     try {
       await prepareAudio();
-      const reply = await askGuide({ siteId, context, question, history, provider, hotspots: hotspots.map(({ id }) => id) }, controller.signal);
+      const reply = await askGuide({ siteId, context, question, history, provider, archives, defaultArchive, hotspots: hotspots.map(({ id }) => id) }, controller.signal);
       controller.signal.throwIfAborted();
       setProvider(reply.provider);
       setHistory((turns) => [...turns.slice(-2), { question, answer: reply.answer }]);
       const point = hotspots.find(({ id }) => id === reply.hotspot);
-      setLastHotspot(point);
-      if (point) onHotspot(point.id);
+      const photo = archives.find(({ id }) => id === reply.archive);
+      setLastArchive(photo);
+      setLastHotspot(photo ? undefined : point);
+      if (photo) onArchive(photo.id);
+      else if (point) onHotspot(point.id);
       if (audioUrl.current) URL.revokeObjectURL(audioUrl.current);
       audioUrl.current = replyAudioUrl(reply);
       if (playback.current) playback.current.src = audioUrl.current;
@@ -226,7 +234,7 @@ export function GuideSheet({ siteId, title, context, hotspots, accent, onClose, 
     finishing: "Finishing transcript", review: "Review your question", thinking: "Finding an answer",
     speaking: "Guide speaking", answered: "Ready for a follow-up",
   }[phase];
-  return <Sheet open onClose={onClose} title="Ask the guide" closeLabel="Close voice guide" className="tour-guide">
+  return <Sheet open onClose={onClose} title="Ask the guide" closeLabel="Close voice guide" className={archiveOpen ? "tour-guide tour-guide--archive" : "tour-guide"}>
     <div className={`guide-body guide-body--${accent}`}>
       <div className="guide-context"><Compass size={15} /> <span>{title}</span></div>
       <div className={`guide-voice guide-voice--${phase}`}>
@@ -247,6 +255,9 @@ export function GuideSheet({ siteId, title, context, hotspots, accent, onClose, 
         <p>{latest.answer}</p>
         {lastHotspot && <button type="button" className="guide-place" onClick={() => { onHotspot(lastHotspot.id); onClose(); }}>
           <MapPin size={15} /> Show {lastHotspot.label}
+        </button>}
+        {lastArchive && <button type="button" className="guide-place" onClick={() => { onArchive(lastArchive.id); onClose(); }}>
+          <Image size={15} /> View archive photo · {lastArchive.date}
         </button>}
       </article>}
       {phase === "idle" && <p className="guide-hint">Ask about the landmark, something you see in the scene, or a detail from the story.</p>}
