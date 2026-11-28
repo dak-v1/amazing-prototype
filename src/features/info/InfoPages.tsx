@@ -36,7 +36,7 @@ export function AboutPage() {
         <li>Every historical view is a real photograph from a public collection. Heirloom does not generate "historical" images with AI.</li>
         <li>Dates are shown exactly as precisely as the holding archive records them ("c. 1890", "between 1930 and 1960"). The timeline only shows eras we have photographs for.</li>
         <li>Each hotspot is marked either as a <strong>sourced fact</strong> (with a link) or as <strong>what you can see</strong> (an observation about the picture).</li>
-        <li>Stories are written from the sources listed below. English is the curated version. The 中文 and Bahasa Melayu versions are draft translations prepared with AI assistance and are awaiting review by fluent community reviewers. A Tamil version is not yet available.</li>
+        <li>Stories are written from the sources listed below. English is the curated version. The 中文, Bahasa Melayu and தமிழ் versions are draft translations prepared with AI assistance and are awaiting review by fluent community reviewers.</li>
         <li>Narration is a synthetic ElevenLabs voice, not a historical recording. Soundscapes are synthesised in your browser to suggest a mood; they are not historical recordings.</li>
         <li>One game photograph (Thian Hock Keng, 1928) is identified by us, not by the archive; it is labelled as such.</li>
       </ul>

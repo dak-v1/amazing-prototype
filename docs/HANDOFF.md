@@ -36,7 +36,7 @@ Optional `.env` (see `.env.example`): `HEIRLOOM_ADMIN_TOKEN` enables moderation 
 1. **Home** → *Start exploring* (or *Find places near me*).
 2. **Arrive**: Map → *Demo: simulate arrival* → *Arrive at Thian Hock Keng*. The sheet is labelled **Demo**. Tap *Explore this place*. (Manual path: tap a stamp marker or the List → *I'm here*.) The same menu has two imprecise readings that show the "Are you at…?" and "A few places are nearby" sheets.
 3. **See the past** → *Past View*. Switch eras on the timeline (c. 1890, 1930–60, Today). Tap numbered hotspots; *All details* lists them as text. The ⓘ button shows credits, licence and date basis.
-4. **Listen**: mini-player or step 2. Narration uses the device voice (labelled). Open the transcript; switch to 中文 / Melayu (draft labels); Tamil shows as not yet available.
+4. Open the mini-player or step 2 and play the narration. Open the transcript and switch to 中文, Melayu or தமிழ் to view a labelled draft translation.
 5. **Play** (optional): *Guess the Year*, 3 rounds, or *Skip for now*.
 6. **Leave a memory** (optional): note or drawing → "waiting for review"; or *Continue without sharing*. Approve it at `/admin` (see §5) and it appears on that site's wall.
 7. **Finish**: *I've finished exploring* → stamp reward → *Stamp my passport* (opens `/passport?place=<earnedStampId>`: the book turns to a stamp page, zooms in and starts placing → drag/tap, rotate, resize → *Stamp here* → press animation → Undo in the toast) or *Place later* (toast; stamp waits in the in-book tray and the passport tray).
@@ -168,7 +168,7 @@ The up-to-date list is in [FINAL_REPORT.md §7](FINAL_REPORT.md#7-known-issues-a
 
 1. **Real GPS arrival is untested on a device in Singapore.** Logic (debounce, hysteresis, cooldown, approximate and multiple matches, dismissal) is unit-tested; the demo simulations (exact, approximate, multiple) and the denied-permission path were tested in a browser. Arrival radii (90–120 m) may need tuning on site.
 2. **Live Time Window camera overlay is untested with a real camera** (the test browser blocks cameras). The denied/unavailable fallback was tested. It is labelled a preview, not tracked AR.
-3. Translations: 中文 and Bahasa Melayu are AI-assisted drafts labelled as such; they need review by fluent speakers. Tamil is not available. Local-script site names (stamps, headers) should also be checked.
+3. The 中文, Bahasa Melayu and தமிழ் translations are labelled AI-assisted drafts and need review by fluent speakers. Local-script site names on stamps and headers also need review.
 4. Photographs are hotlinked from Wikimedia Commons. For a venue with poor connectivity, run `npm run media:vendor` (downloads ~16 images × 3 sizes) and rebuild.
 5. Map tiles come from OpenStreetMap's standard tile server, which allows light use only. For real launch traffic switch to a provider with an API key.
 6. Device text-to-speech quality varies, and many devices lack Chinese or Malay voices (the app says so and offers the transcript). ElevenLabs narration is scripted but no key was available, so it is **not configured or tested**.

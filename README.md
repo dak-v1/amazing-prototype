@@ -142,4 +142,4 @@ Vercel uses the catch-all API function in `api/[...route].mjs`; memory submissio
 
 ## Honesty notes
 
-Archival photographs are real and credited; dates are only as precise as the archive's. English stories are curated from NHB Roots.sg and NLB sources; 中文 and Bahasa Melayu are AI-assisted **draft** translations awaiting review; Tamil is not yet available. Soundscapes are synthesised in the browser and labelled illustrative. The passport is a keepsake, not an official document. Heirloom is not affiliated with NHB, NLB or the featured places of worship. Details: [docs/CONTENT_SOURCES.md](docs/CONTENT_SOURCES.md).
+Archival photographs are real and credited, and their dates are only as precise as the archive's. English stories are curated from NHB Roots.sg and NLB sources. The 中文, Bahasa Melayu and தமிழ் stories are AI-assisted **draft** translations awaiting review. Soundscapes are synthesised in the browser and labelled illustrative. The passport is a keepsake, not an official document. Heirloom is not affiliated with NHB, NLB or the featured places of worship. Details are in [docs/CONTENT_SOURCES.md](docs/CONTENT_SOURCES.md).

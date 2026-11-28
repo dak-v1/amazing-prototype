@@ -8,7 +8,7 @@ Every fact, photograph, translation and label in Heirloom, where it came from, a
 - Hotspots are tagged **Sourced fact** (with a link) or **What you can see** (an observation about the picture, not a historical claim).
 - Photographs are shown with the date exactly as the archive gives it. The era timeline only offers eras for which a real photograph exists. Heirloom contains no AI-generated "historical" images.
 - Narration is synthetic (device text-to-speech, or pre-generated ElevenLabs audio when configured). Soundscapes are synthesised in the browser and labelled illustrative.
-- English versions are the curated reference. 中文 and Bahasa Melayu versions are AI-assisted **draft translations**, labelled in the app, awaiting review by fluent community reviewers. Tamil is not available yet and is shown as such.
+- English versions are the curated reference. 中文, Bahasa Melayu and தமிழ் versions are AI-assisted **draft translations**, labelled in the app and awaiting review by fluent community reviewers.
 
 ## 2. Written sources
 

@@ -234,7 +234,7 @@ export function TranscriptSheet({ open, onClose, site, story }: { open: boolean;
           ))}
         </ul>
         <p className="muted" style={{ marginTop: 12 }}>
-          Narration uses a synthetic ElevenLabs voice. It is not a historical recording.
+          Narration uses a synthetic voice. Prepared narration tracks use ElevenLabs.
         </p>
       </div>
     </Sheet>

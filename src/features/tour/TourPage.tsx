@@ -219,7 +219,7 @@ function TourExperience({ site, demo }: { site: (typeof SITES)[number]; demo: bo
           <section className="heritage-tour__story" aria-label="Narrated tour">
             <div className="heritage-tour__caption" aria-live="polite" aria-atomic="true" key={`${storyMode}-${narration.segment}-${sentence}`}>
               <span className="heritage-tour__caption-kicker">{storyMode === "summary" ? "Quick summary" : "The story of this place"}<span className="heritage-tour__voice-source"> · {voiceSource}</span></span>
-              <p>{sentence}</p>
+              <p lang={bcp47}>{sentence}</p>
               <span className="heritage-tour__caption-index">{narration.segmentCount ? `${String(narration.segment + 1).padStart(2, "0")} / ${String(narration.segmentCount).padStart(2, "0")}` : "Caption"}</span>
             </div>
 

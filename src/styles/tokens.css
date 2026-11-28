@@ -34,8 +34,8 @@
   --success: #4e5a41;
 
   /* type */
-  --font-display: "Fraunces Variable", "Fraunces", Georgia, "Times New Roman", serif;
-  --font-body: "Source Serif 4 Variable", "Source Serif 4", Georgia, "Times New Roman", serif;
+  --font-display: "Fraunces Variable", "Fraunces", "Noto Serif Tamil", Georgia, "Times New Roman", serif;
+  --font-body: "Source Serif 4 Variable", "Source Serif 4", "Noto Serif Tamil", Georgia, "Times New Roman", serif;
   --font-hand: "Caveat", "Segoe Print", "Bradley Hand", cursive;
 
   --text-xs: 0.8125rem;
