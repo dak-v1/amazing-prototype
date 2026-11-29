@@ -7,3 +7,6 @@ dist
 server/data/*.sqlite*
 .DS_Store
 coverage
+/sites-heirloom-ai-voice/
+/Heirloom-Demo-Backdrop-Black.png
+/Heirloom-Voice-Demo.mp4

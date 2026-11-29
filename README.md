@@ -1,5 +1,7 @@
 # Heirloom
 
+[Open the live demo on ChatGPT Sites](https://heirloom-ai-voice.jadedogwood8.chatgpt.site/)
+
 Heirloom is a mobile-first Singapore heritage app for the **AI Voice Hackathon’s ElevenLabs track**. Explore three national monuments in 3D, listen to their stories, ask a voice guide about what you see, or use the Time Camera to reimagine your own photo across eras.
 
 ## How Heirloom uses ElevenLabs
@@ -129,15 +131,11 @@ tests/            Vitest unit + API tests
 docs/             handoff, sources register, asset specs, acceptance results
 ```
 
-## Deploying
+## Self-hosting
 
 Any Node 22.13+ host (Render, Railway, Fly.io, a VM): `npm install && npm run build`, then `npm start`. Serve over HTTPS. Set `HEIRLOOM_GUEST_SECRET` and `HEIRLOOM_ADMIN_TOKEN`, and give `HEIRLOOM_DB_FILE` a persistent disk if memories should survive redeploys.
 
 Set the provider keys and IDs from [Configuration](#configuration) in the hosting dashboard to enable the live guide and Time Camera.
-
-### Vercel
-
-Vercel uses the catch-all API function in `api/[...route].mjs`; memory submissions are stored in hosted Postgres instead of the function's temporary filesystem. In the Vercel project, connect a Postgres provider from **Storage → Marketplace** (Neon is supported), make sure its connection string is available as `POSTGRES_URL` or `DATABASE_URL`, and add `HEIRLOOM_ADMIN_TOKEN` for moderation. Redeploy after connecting storage. `/api/health` should report `memories.storage: "postgres"`. The first API request creates the memory table and seeds the labelled demo memories. Do not point `HEIRLOOM_DB_FILE` at `/tmp` for production: that file is temporary and is not shared across function instances.
 
 ## Honesty notes
 
